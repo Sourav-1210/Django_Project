@@ -1,0 +1,154 @@
+<!-- Recruiter Sidebar Navigation Component -->
+<div class="d-md-none mb-3">
+  <button class="btn btn-outline-secondary w-100 d-flex justify-content-between align-items-center" type="button" data-bs-toggle="collapse" data-bs-target="#recruiterSidebarNav" aria-expanded="false" aria-controls="recruiterSidebarNav">
+    <span class="fw-semibold text-primary"><i class="bi bi-briefcase me-2 text-primary"></i> Recruiter Workspace Nav</span>
+    <i class="bi bi-chevron-down"></i>
+  </button>
+</div>
+
+<div class="collapse d-md-block dashboard-sidebar aic-sidebar" id="recruiterSidebarNav">
+  
+  <!-- Mini Recruiter Identity Card -->
+  <div class="sidebar-user-card text-center mb-3">
+    <div class="rounded-circle text-white d-inline-flex align-items-center justify-content-center fw-bold fs-4 mb-2 shadow-xs bg-primary" style="width: 50px; height: 50px;">
+      {% if recruiter.company.name %}
+        {{ recruiter.company.name|slice:":1" }}
+      {% else %}
+        {{ request.user.first_name|default:request.user.username|slice:":1" }}
+      {% endif %}
+    </div>
+    <div class="fw-bold text-dark text-truncate" title="{{ recruiter.company.name|default:'Corporate Employer' }}">
+      {{ recruiter.company.name|default:"Corporate Partner" }}
+    </div>
+    <div class="small text-muted text-truncate">{{ recruiter.designation|default:"Talent Acquisition" }}</div>
+    <div class="small text-secondary text-truncate">{{ recruiter.department|default:"Human Resources" }}</div>
+    <div class="mt-2">
+      <span class="badge bg-light text-secondary border small px-2 py-1">
+        <i class="bi bi-shield-check text-success me-1"></i> Verified Recruiter
+      </span>
+    </div>
+  </div>
+
+  <!-- Semantic Navigation Sections -->
+  <nav class="sidebar-nav">
+    
+    <!-- SECTION 1: OVERVIEW -->
+    <div class="sidebar-section-label">Overview</div>
+    <a href="{% url 'accounts:recruiter_dashboard' %}" class="nav-link {% if request.resolver_match.url_name == 'recruiter_dashboard' and not request.GET.status %}active{% endif %}">
+      <div class="nav-link-content">
+        <i class="bi bi-grid-1x2-fill"></i>
+        <span>Recruiter Dashboard</span>
+      </div>
+    </a>
+
+    <!-- SECTION 2: RECRUITMENT -->
+    <div class="sidebar-section-label">Recruitment</div>
+    <a href="{% url 'accounts:recruiter_dashboard' %}#postings-section" class="nav-link">
+      <div class="nav-link-content">
+        <i class="bi bi-briefcase"></i>
+        <span>My Job Postings</span>
+      </div>
+      {% if active_postings_count %}
+        <span class="sidebar-badge">{{ active_postings_count }}</span>
+      {% endif %}
+    </a>
+    <a href="{% url 'opportunities:post_opportunity' %}" class="nav-link {% if request.resolver_match.url_name == 'post_opportunity' %}active{% endif %}">
+      <div class="nav-link-content">
+        <i class="bi bi-plus-circle"></i>
+        <span>Create Opportunity</span>
+      </div>
+    </a>
+    <a href="{% url 'applications:recruiter_pipeline' %}" class="nav-link {% if request.resolver_match.url_name == 'recruiter_pipeline' and not request.GET.status %}active{% endif %}">
+      <div class="nav-link-content">
+        <i class="bi bi-kanban"></i>
+        <span>Candidate Pipeline</span>
+      </div>
+      {% if total_applicants_count %}
+        <span class="sidebar-badge">{{ total_applicants_count }}</span>
+      {% endif %}
+    </a>
+    <a href="{% url 'applications:recruiter_pipeline' %}?status=SHORTLISTED" class="nav-link {% if request.resolver_match.url_name == 'recruiter_pipeline' and request.GET.status == 'SHORTLISTED' %}active{% endif %}">
+      <div class="nav-link-content">
+        <i class="bi bi-star"></i>
+        <span>Shortlisted Candidates</span>
+      </div>
+    </a>
+
+    <!-- SECTION 3: TALENT -->
+    <div class="sidebar-section-label">Talent</div>
+    <a href="{% url 'accounts:candidate_discovery' %}" class="nav-link {% if request.resolver_match.url_name == 'candidate_discovery' %}active{% endif %}">
+      <div class="nav-link-content">
+        <i class="bi bi-search"></i>
+        <span>Candidate Discovery</span>
+      </div>
+    </a>
+    <a href="{% url 'accounts:candidate_discovery' %}#search-filters" class="nav-link">
+      <div class="nav-link-content">
+        <i class="bi bi-sliders"></i>
+        <span>Skills-Based Search</span>
+      </div>
+    </a>
+    <a href="{% url 'accounts:candidate_discovery' %}" class="nav-link">
+      <div class="nav-link-content">
+        <i class="bi bi-person-lines-fill"></i>
+        <span>Candidate Profiles</span>
+      </div>
+    </a>
+
+    <!-- SECTION 4: ASSESSMENT -->
+    <div class="sidebar-section-label">Assessment</div>
+    <a href="{% url 'skills:assessment_list' %}" class="nav-link">
+      <div class="nav-link-content">
+        <i class="bi bi-check2-square"></i>
+        <span>Skill Assessments</span>
+      </div>
+    </a>
+    <a href="{% url 'applications:recruiter_pipeline' %}?status=INTERVIEW" class="nav-link {% if request.resolver_match.url_name == 'recruiter_pipeline' and request.GET.status == 'INTERVIEW' %}active{% endif %}">
+      <div class="nav-link-content">
+        <i class="bi bi-calendar-event"></i>
+        <span>Interview Management</span>
+      </div>
+      {% if interview_count %}
+        <span class="sidebar-badge">{{ interview_count }}</span>
+      {% endif %}
+    </a>
+
+    <!-- SECTION 5: ORGANIZATION -->
+    <div class="sidebar-section-label">Organization</div>
+    <a href="{% url 'accounts:profile_edit' %}" class="nav-link {% if request.resolver_match.url_name == 'profile_edit' %}active{% endif %}">
+      <div class="nav-link-content">
+        <i class="bi bi-building"></i>
+        <span>Company Profile</span>
+      </div>
+    </a>
+    <a href="{% url 'accounts:profile_edit' %}#recruiter-contact" class="nav-link">
+      <div class="nav-link-content">
+        <i class="bi bi-gear"></i>
+        <span>Account Settings</span>
+      </div>
+    </a>
+
+  </nav>
+
+  <!-- SkillSync Style User Profile Footer -->
+  <div class="pt-3 mt-4 border-top d-flex align-items-center gap-2">
+    <div class="aic-avatar-circle" style="width: 32px; height: 32px; font-size: 0.75rem;">
+      {{ request.user.first_name|default:request.user.username|slice:":1"|upper }}
+    </div>
+    <div class="flex-grow-1 overflow-hidden">
+      <div class="fw-semibold text-dark small text-truncate" style="font-size: 0.8125rem;">
+        {{ request.user.get_full_name|default:request.user.username }}
+      </div>
+      <div class="text-secondary small text-truncate" style="font-size: 0.7rem;">
+        {{ recruiter.company.name|default:"Talent Recruiter" }}
+      </div>
+    </div>
+    <form method="post" action="{% url 'accounts:logout' %}" class="m-0 p-0">
+      {% csrf_token %}
+      <button type="submit" class="btn btn-sm btn-link text-secondary p-0 border-0" title="Sign Out">
+        <i class="bi bi-box-arrow-right"></i>
+      </button>
+    </form>
+  </div>
+
+</div>

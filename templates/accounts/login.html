@@ -1,0 +1,154 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Sign In | Nest{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+  <div class="split-auth-container">
+    <div class="split-auth-card">
+
+      <!-- Left Panel: Nest stepper / brand column -->
+      <div class="split-auth-aside">
+        <div class="split-auth-brand">
+          <img src="{% static 'img/nest-logo.png' %}" alt="Nest" style="width:28px;height:28px;object-fit:contain;border-radius:3px;">
+          <span>Nest</span>
+        </div>
+
+        <div class="split-auth-steps">
+          <!-- Step 1: Authentication (active) -->
+          <div class="split-auth-step active">
+            <div class="split-auth-step-circle">
+              <i class="bi bi-shield-lock"></i>
+            </div>
+            <div class="split-auth-step-info">
+              <div class="split-auth-step-title">Authentication</div>
+              <div class="split-auth-step-desc">Enter your username and password to authenticate.</div>
+            </div>
+          </div>
+
+          <!-- Step 2: Workspace Routing -->
+          <div class="split-auth-step">
+            <div class="split-auth-step-circle">
+              <i class="bi bi-grid-1x2"></i>
+            </div>
+            <div class="split-auth-step-info">
+              <div class="split-auth-step-title">Workspace Routing</div>
+              <div class="split-auth-step-desc">Automatic dispatch to your tailored role dashboard.</div>
+            </div>
+          </div>
+
+          <!-- Step 3: Verified Session -->
+          <div class="split-auth-step">
+            <div class="split-auth-step-circle">
+              <i class="bi bi-patch-check"></i>
+            </div>
+            <div class="split-auth-step-info">
+              <div class="split-auth-step-title">Verified Access</div>
+              <div class="split-auth-step-desc">Deterministic permissions and session tracking.</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="split-auth-footer">
+          &copy; 2026 Nest &mdash; Network for Education, Skills &amp; Talent.
+        </div>
+      </div>
+
+      <!-- Right Panel: Form column -->
+      <div class="split-auth-main">
+        <div class="split-auth-step-tag">Step 1/2 &bull; Secure Authentication</div>
+        <h1 class="split-auth-title">Sign in to your account</h1>
+        <p class="split-auth-subtitle">
+          Access your institutional placements, internship pipelines, and skill profiles.
+        </p>
+
+        <form method="post" id="login-form" novalidate>
+          {% csrf_token %}
+
+          {% if form.non_field_errors %}
+            <div class="alert alert-danger d-flex align-items-center gap-2 mb-3 py-2 px-3" role="alert">
+              <i class="bi bi-exclamation-circle-fill flex-shrink-0"></i>
+              <div>
+                {% for error in form.non_field_errors %}
+                  <div>{{ error }}</div>
+                {% endfor %}
+              </div>
+            </div>
+          {% endif %}
+
+          <div class="mb-3">
+            <label for="id_username" class="aic-form-label">Username or Email</label>
+            <div class="input-group">
+              <span class="input-group-text"><i class="bi bi-person"></i></span>
+              <input type="text" name="username" id="id_username"
+                     class="form-control"
+                     required autofocus
+                     placeholder="e.g. jsmith or admin"
+                     value="{{ form.username.value|default:'' }}">
+            </div>
+            {% if form.username.errors %}
+              <div class="text-danger small mt-1" style="font-family:var(--nb-font-display); font-weight:600;">
+                {{ form.username.errors.0 }}
+              </div>
+            {% endif %}
+          </div>
+
+          <div class="mb-4">
+            <label for="id_password" class="aic-form-label">Password</label>
+            <div class="input-group">
+              <span class="input-group-text"><i class="bi bi-lock"></i></span>
+              <input type="password" name="password" id="id_password"
+                     class="form-control"
+                     required
+                     placeholder="Enter your password">
+              <button class="btn btn-secondary border-start-0" type="button"
+                      onclick="togglePwd()" aria-label="Toggle password visibility"
+                      style="box-shadow:none !important; transform:none !important; border-left:0 !important;">
+                <i class="bi bi-eye" id="pwd-eye-icon"></i>
+              </button>
+            </div>
+            {% if form.password.errors %}
+              <div class="text-danger small mt-1" style="font-family:var(--nb-font-display); font-weight:600;">
+                {{ form.password.errors.0 }}
+              </div>
+            {% endif %}
+          </div>
+
+          <div class="split-auth-actions">
+            <button type="submit" class="btn btn-primary px-4 py-2 flex-grow-1">
+              Sign In <i class="bi bi-arrow-right ms-1"></i>
+            </button>
+          </div>
+        </form>
+
+        <div class="pt-4 mt-4" style="border-top: 2px solid rgba(10,10,10,0.1);">
+          <p class="text-secondary small mb-0 text-center">
+            Need an account?
+            <a href="{% url 'accounts:register_select' %}" class="fw-bold text-decoration-none" style="color:var(--nb-blue);">
+              Register role &rarr;
+            </a>
+          </p>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+function togglePwd() {
+  var field = document.getElementById('id_password');
+  var icon  = document.getElementById('pwd-eye-icon');
+  if (field.type === 'password') {
+    field.type = 'text';
+    icon.classList.replace('bi-eye', 'bi-eye-slash');
+  } else {
+    field.type = 'password';
+    icon.classList.replace('bi-eye-slash', 'bi-eye');
+  }
+}
+</script>
+{% endblock %}

@@ -1,0 +1,28 @@
+{% extends 'base.html' %}
+
+{% block title %}Delete Opportunity{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+  <div class="row justify-content-center">
+    <div class="col-md-6">
+      <div class="saas-card p-4 p-md-5 text-center">
+        <div class="p-3 rounded-circle bg-danger bg-opacity-10 text-danger mx-auto mb-3" style="width: 60px; height: 60px; display: flex; align-items: center; justify-content: center;">
+          <i class="bi bi-exclamation-triangle fs-2"></i>
+        </div>
+        <h4 class="fw-bold text-dark mb-2">Delete Opportunity?</h4>
+        <p class="text-muted small mb-4">
+          Are you sure you want to delete <strong>"{{ opportunity.title }}"</strong>? This action cannot be undone and will remove all candidate application records associated with this role.
+        </p>
+        <form method="post">
+          {% csrf_token %}
+          <div class="d-flex justify-content-center gap-3">
+            <a href="{% url 'accounts:recruiter_dashboard' %}" class="btn btn-outline-secondary">Cancel</a>
+            <button type="submit" class="btn btn-danger">Yes, Delete Role</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

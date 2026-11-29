@@ -1,0 +1,28 @@
+﻿{% extends 'base.html' %}
+
+{% block title %}Private Candidate Profile | Nest{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+  <div class="row justify-content-center">
+    <div class="col-md-8 col-lg-6 text-center">
+      <div class="saas-card p-5 border shadow-sm bg-white">
+        <div class="rounded-circle d-inline-flex align-items-center justify-content-center mb-4" style="width: 80px; height: 80px; background-color: var(--color-primary-navy-subtle); color: var(--color-primary-navy);">
+          <i class="bi bi-lock-fill fs-1"></i>
+        </div>
+        <h3 class="fw-bold mb-2 text-dark">Private Candidate Portfolio</h3>
+        <p class="text-muted mb-4">
+          The public portfolio for <strong>{{ student_name }}</strong> is currently set to private by candidate consent.
+        </p>
+        <div class="p-3 bg-light rounded border text-start small text-secondary mb-4">
+          <div class="fw-bold text-dark mb-1"><i class="bi bi-shield-check text-success me-1"></i> Student Privacy Protection:</div>
+          <div>Nest enforces candidate consent. Only accredited institutional placement officers and verified recruiters screening active applications can access candidate qualification records.</div>
+        </div>
+        <a href="{% url 'core:home' %}" class="btn btn-outline-secondary">
+          <i class="bi bi-arrow-left me-1"></i> Return to Nest Home
+        </a>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

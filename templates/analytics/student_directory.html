@@ -1,0 +1,344 @@
+﻿{% extends 'base.html' %}
+
+{% block title %}Student Directory | {{ institution.name|default:"Nest" }}{% endblock %}
+
+{% block content %}
+<div class="dashboard-workspace py-4">
+  <div class="container-fluid px-lg-4 px-xl-5">
+
+    <!-- Breadcrumb -->
+    <nav aria-label="breadcrumb" class="mb-3">
+      <ol class="breadcrumb small">
+        <li class="breadcrumb-item"><a href="{% url 'core:home' %}" class="text-secondary"><i
+              class="bi bi-house-door me-1"></i>Home</a></li>
+        <li class="breadcrumb-item"><a href="{% url 'analytics:institution_dashboard' %}"
+            class="text-secondary">Institution Workspace</a></li>
+        <li class="breadcrumb-item active text-dark fw-semibold" aria-current="page">Student Directory</li>
+      </ol>
+    </nav>
+
+    <div class="row g-4">
+
+      <!-- ====================================================================
+           LEFT COLUMN: INSTITUTION SIDEBAR
+           ==================================================================== -->
+      <aside class="col-12 col-md-4 col-lg-3 col-xl-2">
+        {% include 'includes/institution_sidebar.html' %}
+      </aside>
+
+      <!-- ====================================================================
+           RIGHT COLUMN: STUDENT DIRECTORY
+           ==================================================================== -->
+      <main class="col-12 col-md-8 col-lg-9 col-xl-10">
+
+        <div class="d-flex justify-content-between align-items-center mb-4 flex-wrap gap-2">
+          <div>
+            <h3 class="fw-bold mb-1 text-dark">Institutional Student Directory</h3>
+            <p class="text-secondary small mb-0">
+              Manage student cohorts, monitor placement readiness, and track recruitment eligibility.
+            </p>
+          </div>
+          <div class="d-flex gap-2">
+            <a href="{% url 'analytics:export_placement_csv' %}" class="btn btn-outline-secondary btn-sm">
+              <i class="bi bi-download me-1"></i> Export Roster CSV
+            </a>
+          </div>
+        </div>
+
+        <!-- Filter & Search Toolbar -->
+        <div class="saas-card p-4 mb-4 border" id="batch-filters">
+          <form method="get" class="row g-3">
+            <!-- Keyword Search -->
+            <div class="col-12 col-md-4">
+              <label class="form-label small fw-semibold text-muted">Search Name, Roll No, or Email</label>
+              <div class="input-group">
+                <span class="input-group-text bg-white"><i class="bi bi-search"></i></span>
+                <input type="text" name="q" class="form-control" placeholder="e.g. Rahul, 2024CS01, AI..."
+                  value="{{ search_text }}">
+              </div>
+            </div>
+
+            <!-- Branch / Department -->
+            <div class="col-6 col-md-2">
+              <label class="form-label small fw-semibold text-muted">Department</label>
+              <select name="branch" class="form-select">
+                <option value="">All Departments</option>
+                {% for val, label in branches %}
+                <option value="{{ val }}" {% if branch_query == val %}selected{% endif %}>{{ label }}</option>
+                {% endfor %}
+              </select>
+            </div>
+
+            <!-- Graduation Year -->
+            <div class="col-6 col-md-2">
+              <label class="form-label small fw-semibold text-muted">Graduation Year</label>
+              <input type="number" name="grad_year" class="form-control" placeholder="e.g. 2026"
+                value="{{ grad_year }}">
+            </div>
+
+            <!-- Placement Status -->
+            <div class="col-6 col-md-2">
+              <label class="form-label small fw-semibold text-muted">Placement Status</label>
+              <select name="status" class="form-select">
+                <option value="">All Statuses</option>
+                <option value="placed" {% if placement_status == 'placed' %}selected{% endif %}>Placed</option>
+                <option value="unplaced" {% if placement_status == 'unplaced' %}selected{% endif %}>Seeking Placement
+                </option>
+              </select>
+            </div>
+
+            <!-- Placement Readiness (Indicative Benchmark CGPA >= 6.0) -->
+            <div class="col-6 col-md-2">
+              <label class="form-label small fw-semibold text-muted">Indicative Benchmark</label>
+              <select name="eligible" class="form-select">
+                <option value="">All Students</option>
+                <option value="1" {% if eligibility_filter == '1' %}selected{% endif %}>Meets Benchmark (&ge; 6.0)
+                </option>
+                <option value="0" {% if eligibility_filter == '0' %}selected{% endif %}>Below Benchmark (&lt; 6.0)
+                </option>
+              </select>
+            </div>
+
+            <!-- Profile Completion Minimum -->
+            <div class="col-6 col-md-2">
+              <label class="form-label small fw-semibold text-muted">Profile Complete &ge;</label>
+              <select name="completion_min" class="form-select">
+                <option value="">Any Completion</option>
+                <option value="50" {% if completion_min == '50' %}selected{% endif %}>&ge; 50%</option>
+                <option value="75" {% if completion_min == '75' %}selected{% endif %}>&ge; 75%</option>
+                <option value="100" {% if completion_min == '100' %}selected{% endif %}>100% Complete</option>
+              </select>
+            </div>
+
+            <!-- Minimum CGPA -->
+            <div class="col-6 col-md-2">
+              <label class="form-label small fw-semibold text-muted">Min CGPA</label>
+              <input type="number" step="0.1" min="0" max="10" name="min_cgpa" class="form-control"
+                placeholder="e.g. 7.5" value="{{ min_cgpa }}">
+            </div>
+
+            <!-- Skill Filter -->
+            <div class="col-6 col-md-3">
+              <label class="form-label small fw-semibold text-muted">Competency / Skill</label>
+              <input type="text" name="skill" class="form-control" placeholder="e.g. Python, React..."
+                value="{{ skill_query }}">
+            </div>
+
+            <!-- Sort By -->
+            <div class="col-6 col-md-3">
+              <label class="form-label small fw-semibold text-muted">Sort By</label>
+              <select name="sort" class="form-select">
+                <option value="-updated_at" {% if sort_by == '-updated_at' %}selected{% endif %}>Recently Updated</option>
+                <option value="name" {% if sort_by == 'name' %}selected{% endif %}>Student Name (A-Z)</option>
+                <option value="roll" {% if sort_by == 'roll' %}selected{% endif %}>Roll Number</option>
+                <option value="cgpa_desc" {% if sort_by == 'cgpa_desc' %}selected{% endif %}>CGPA (Highest First)</option>
+                <option value="completion_desc" {% if sort_by == 'completion_desc' %}selected{% endif %}>Profile Readiness
+                </option>
+              </select>
+            </div>
+
+            <!-- Submit & Reset Buttons -->
+            <div class="col-12 d-flex justify-content-end gap-2 pt-2 border-top">
+              <a href="{% url 'analytics:student_directory' %}" class="btn btn-outline-secondary btn-sm">
+                <i class="bi bi-arrow-counterclockwise me-1"></i> Reset Filters
+              </a>
+              <button type="submit" class="btn btn-teal btn-sm">
+                <i class="bi bi-funnel-fill me-1"></i> Apply Filters
+              </button>
+            </div>
+          </form>
+        </div>
+
+        <!-- Cohort Quick Stat Pills -->
+        <div class="d-flex flex-wrap gap-2 mb-3 align-items-center">
+          <span class="badge bg-light text-dark border p-2">
+            <i class="bi bi-people me-1 text-primary"></i> Total Matches: <strong>{{ total_count }}</strong>
+          </span>
+          <span class="badge bg-light text-dark border p-2">
+            <i class="bi bi-check2-circle me-1 text-success"></i> Placed: <strong>{{ placed_count }}</strong>
+          </span>
+          <span class="badge bg-light text-dark border p-2">
+            <i class="bi bi-award me-1 text-info"></i> Meets Benchmark (&ge; {{ benchmark_cgpa }}): <strong>{{ eligible_count }}</strong>
+          </span>
+        </div>
+
+        <!-- Student Records Table (SkillSync Image 3 Style) -->
+        <div class="card border mb-4" style="background-color: #FFFFFF; border-radius: 12px; overflow: hidden; box-shadow: 0 1px 3px 0 rgba(0,0,0,0.05);">
+          <!-- Table Toolbar -->
+          <div class="p-3 border-bottom d-flex justify-content-between align-items-center flex-wrap gap-2" style="background-color: #FFFFFF;">
+            <div class="d-flex align-items-center gap-2">
+              <span class="fw-bold text-dark" style="font-size: 1.0625rem;">Student Roster</span>
+              <span class="text-secondary small">({{ total_count }} enrolled students)</span>
+            </div>
+            <div class="d-flex align-items-center gap-2">
+              <span class="badge bg-light text-secondary border px-2.5 py-1.5 small">
+                <i class="bi bi-check2-circle text-success me-1"></i> Placed: <strong>{{ placed_count }}</strong>
+              </span>
+              <span class="badge bg-light text-secondary border px-2.5 py-1.5 small">
+                <i class="bi bi-award text-primary me-1"></i> Benchmark Met: <strong>{{ eligible_count }}</strong>
+              </span>
+            </div>
+          </div>
+
+          <div class="table-responsive">
+            <table class="aic-table align-middle">
+              <thead>
+                <tr>
+                  <th style="width: 40px;" class="text-center">
+                    <input type="checkbox" class="form-check-input" aria-label="Select all students">
+                  </th>
+                  <th style="min-width: 220px;">Student Information <i class="bi bi-chevron-expand ms-1 text-muted"></i></th>
+                  <th>Department & Year</th>
+                  <th>Academics</th>
+                  <th class="text-center">Readiness</th>
+                  <th>Status <i class="bi bi-chevron-expand ms-1 text-muted"></i></th>
+                  <th class="text-center">Profile</th>
+                  <th class="text-end">Actions</th>
+                </tr>
+              </thead>
+              <tbody>
+                {% for student in page_obj %}
+                <tr>
+                  <td class="text-center">
+                    <input type="checkbox" class="form-check-input" aria-label="Select student">
+                  </td>
+                  <!-- Student Identity -->
+                  <td>
+                    <div class="d-flex align-items-center gap-2.5">
+                      <div class="aic-avatar-circle">
+                        {{ student.user.first_name|default:student.user.username|slice:":1"|upper }}
+                      </div>
+                      <div class="text-truncate">
+                        <a href="{% url 'analytics:institution_student_detail' pk=student.pk %}"
+                          class="fw-semibold text-dark text-decoration-none d-block">
+                          {{ student.full_name }}
+                        </a>
+                        <div class="small text-secondary" style="font-size: 0.78125rem;">{{ student.roll_number|default:"No Roll" }} &bull; {{ student.user.email }}</div>
+                      </div>
+                    </div>
+                  </td>
+
+                  <!-- Branch & Degree -->
+                  <td>
+                    <div class="fw-medium text-dark">{{ student.get_branch_display }}</div>
+                    <div class="small text-secondary" style="font-size: 0.78125rem;">{{ student.get_degree_display }} &bull; Class of {{ student.graduation_year }}</div>
+                  </td>
+
+                  <!-- Academics (CGPA) -->
+                  <td>
+                    <div class="fw-bold text-dark">
+                      {{ student.cgpa|default:"--" }} <span class="text-secondary small fw-normal">/ 10</span>
+                    </div>
+                    {% if student.meets_indicative_benchmark %}
+                    <span class="badge bg-success-subtle text-success small border border-success-subtle py-0 px-1.5" style="font-size: 0.7rem;">
+                      <i class="bi bi-check-lg"></i> Benchmark Met
+                    </span>
+                    {% else %}
+                    <span class="badge bg-light text-secondary small border py-0 px-1.5" style="font-size: 0.7rem;">
+                      Criteria Review
+                    </span>
+                    {% endif %}
+                  </td>
+
+                  <!-- Profile Completion Readiness (SkillSync Circular Ring) -->
+                  <td class="text-center" style="min-width: 100px;">
+                    <div class="d-inline-flex flex-column align-items-center">
+                      <div class="aic-score-ring {% if student.completion_pct >= 75 %}score-high{% elif student.completion_pct >= 50 %}score-fair{% else %}score-low{% endif %}" style="--score-val: {{ student.completion_pct }};" title="Profile: {{ student.completion_pct }}%">
+                        <span>{{ student.completion_pct }}</span>
+                      </div>
+                    </div>
+                  </td>
+
+                  <!-- Placement Status -->
+                  <td>
+                    {% if student.is_placed %}
+                    <span class="aic-status-pill status-hired">
+                      <span class="aic-status-dot"></span>
+                      Placed
+                    </span>
+                    {% else %}
+                    <span class="aic-status-pill status-review">
+                      <span class="aic-status-dot"></span>
+                      Seeking Placement
+                    </span>
+                    {% endif %}
+                    <div class="small text-secondary mt-0.5" style="font-size: 0.75rem;">
+                      {{ student.applications.all|length }} applied
+                    </div>
+                  </td>
+
+                  <!-- Review Button -->
+                  <td class="text-center">
+                    <a href="{% url 'analytics:institution_student_detail' pk=student.pk %}" class="btn btn-sm btn-secondary rounded-pill px-3" style="font-size: 0.75rem;">
+                      <i class="bi bi-person-lines-fill me-1 text-primary"></i> View
+                    </a>
+                  </td>
+
+                  <!-- Actions -->
+                  <td class="text-end">
+                    <div class="d-inline-flex gap-1">
+                      <a href="{% url 'analytics:institution_student_detail' pk=student.pk %}"
+                        class="btn btn-sm btn-icon text-secondary hover-primary" title="View Dossier">
+                        <i class="bi bi-pencil-square"></i>
+                      </a>
+                      {% if student.has_resume %}
+                      <a href="{% url 'accounts:serve_resume' username=student.user.username %}" target="_blank"
+                        class="btn btn-sm btn-icon text-secondary hover-primary" title="Download Verified Resume">
+                        <i class="bi bi-file-earmark-pdf"></i>
+                      </a>
+                      {% endif %}
+                    </div>
+                  </td>
+                </tr>
+                {% empty %}
+                <tr>
+                  <td colspan="8" class="text-center py-5 text-muted">
+                    <i class="bi bi-person-x fs-1 d-block mb-2 text-secondary opacity-50"></i>
+                    <div class="fw-semibold">No students found matching your filter criteria.</div>
+                    <div class="small">Try resetting your filters or adjusting search parameters.</div>
+                    <a href="{% url 'analytics:student_directory' %}"
+                      class="btn btn-outline-secondary btn-sm mt-3">Reset All Filters</a>
+                  </td>
+                </tr>
+                {% endfor %}
+              </tbody>
+            </table>
+          </div>
+
+          
+          <!-- Pagination -->
+          {% if page_obj.has_other_pages %}
+          <div class="p-3 border-top d-flex justify-content-between align-items-center flex-wrap gap-2">
+            <div class="small text-muted">
+              Showing page {{ page_obj.number }} of {{ page_obj.paginator.num_pages }} ({{ total_count }} students)
+            </div>
+            <nav aria-label="Page navigation">
+              <ul class="pagination pagination-sm mb-0">
+                {% if page_obj.has_previous %}
+                <li class="page-item">
+                  <a class="page-link"
+                    href="?page={{ page_obj.previous_page_number }}&q={{ search_text }}&branch={{ branch_query }}&grad_year={{ grad_year }}&status={{ placement_status }}&eligible={{ eligibility_filter }}&completion_min={{ completion_min }}&min_cgpa={{ min_cgpa }}&skill={{ skill_query }}&sort={{ sort_by }}">&laquo;
+                    Previous</a>
+                </li>
+                {% endif %}
+                <li class="page-item active">
+                  <span class="page-link">{{ page_obj.number }}</span>
+                </li>
+                {% if page_obj.has_next %}
+                <li class="page-item">
+                  <a class="page-link"
+                    href="?page={{ page_obj.next_page_number }}&q={{ search_text }}&branch={{ branch_query }}&grad_year={{ grad_year }}&status={{ placement_status }}&eligible={{ eligibility_filter }}&completion_min={{ completion_min }}&min_cgpa={{ min_cgpa }}&skill={{ skill_query }}&sort={{ sort_by }}">Next
+                    &raquo;</a>
+                </li>
+                {% endif %}
+              </ul>
+            </nav>
+          </div>
+          {% endif %}
+        </div>
+
+      </main>
+    </div>
+  </div>
+</div>
+{% endblock %}

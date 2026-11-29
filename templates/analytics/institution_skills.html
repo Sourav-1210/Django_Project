@@ -1,0 +1,121 @@
+﻿{% extends 'base.html' %}
+
+{% block title %}Skill Inventory & Campus Competencies | {{ institution.name|default:"Nest" }}{% endblock %}
+
+{% block content %}
+<div class="dashboard-workspace py-4">
+  <div class="container-fluid px-lg-4 px-xl-5">
+    
+    <!-- Breadcrumb -->
+    <nav aria-label="breadcrumb" class="mb-3">
+      <ol class="breadcrumb small">
+        <li class="breadcrumb-item"><a href="{% url 'core:home' %}" class="text-secondary"><i class="bi bi-house-door me-1"></i>Home</a></li>
+        <li class="breadcrumb-item"><a href="{% url 'analytics:institution_dashboard' %}" class="text-secondary">Institution Workspace</a></li>
+        <li class="breadcrumb-item active text-dark fw-semibold" aria-current="page">Skill Inventory</li>
+      </ol>
+    </nav>
+
+    <div class="row g-4">
+      
+      <!-- ====================================================================
+           LEFT COLUMN: INSTITUTION SIDEBAR
+           ==================================================================== -->
+      <aside class="col-12 col-md-4 col-lg-3 col-xl-2">
+        {% include 'includes/institution_sidebar.html' %}
+      </aside>
+
+      <!-- ====================================================================
+           RIGHT COLUMN: SKILL INVENTORY
+           ==================================================================== -->
+      <main class="col-12 col-md-8 col-lg-9 col-xl-10">
+        
+        <div class="d-flex justify-content-between align-items-center mb-4 flex-wrap gap-2">
+          <div>
+            <h3 class="fw-bold mb-1 text-dark">Institutional Skill Inventory & Competencies</h3>
+            <p class="text-secondary small mb-0">
+              Map campus talent competencies, evaluate institutional strengths, and monitor skill verification standards.
+            </p>
+          </div>
+          <div class="d-flex gap-2">
+            <a href="{% url 'skills:assessment_list' %}" class="btn btn-outline-teal btn-sm">
+              <i class="bi bi-check2-square me-1"></i> Assessment Catalog
+            </a>
+          </div>
+        </div>
+
+        <!-- Skills Breakdown Table -->
+        <div class="saas-card border overflow-hidden">
+          <div class="p-3 bg-light border-bottom d-flex justify-content-between align-items-center">
+            <h5 class="fw-bold mb-0 text-dark">Campus Competency Inventory</h5>
+            <span class="badge bg-white text-dark border">{{ skills_summary|length }} Competencies Registered</span>
+          </div>
+
+          <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0">
+              <thead class="table-light small">
+                <tr>
+                  <th style="min-width: 200px;">Competency / Skill</th>
+                  <th>Domain Category</th>
+                  <th>Students Mastered</th>
+                  <th>Average Proficiency</th>
+                  <th>Institutional Endorsements</th>
+                  <th class="text-end">Cohort Actions</th>
+                </tr>
+              </thead>
+              <tbody>
+                {% for item in skills_summary %}
+                  <tr>
+                    <td>
+                      <div class="fw-bold text-dark">{{ item.skill__name }}</div>
+                    </td>
+                    <td>
+                      <span class="badge bg-light text-dark border">
+                        {{ item.skill__category|default:"Technical" }}
+                      </span>
+                    </td>
+                    <td>
+                      <span class="fw-semibold text-primary">{{ item.student_count }} student{{ item.student_count|pluralize }}</span>
+                    </td>
+                    <td>
+                      <div class="d-flex align-items-center gap-2">
+                        <span class="fw-bold text-dark">{{ item.avg_proficiency|floatformat:1 }}</span>
+                        <div class="progress flex-grow-1" style="height: 6px; max-width: 100px;">
+                          <div class="progress-bar bg-teal" style="width: {% widthratio item.avg_proficiency 5 100 %}%; background-color: var(--accent-teal, #0D9488);"></div>
+                        </div>
+                        <small class="text-muted">/ 5</small>
+                      </div>
+                    </td>
+                    <td>
+                      {% if item.verified_count > 0 %}
+                        <span class="badge bg-teal-subtle text-teal border border-teal-subtle" style="background-color: #CCFBF1; color: #0F766E;">
+                          <i class="bi bi-patch-check-fill me-1"></i> {{ item.verified_count }} Verified
+                        </span>
+                      {% else %}
+                        <span class="text-muted small">Self-Reported</span>
+                      {% endif %}
+                    </td>
+                    <td class="text-end">
+                      <a href="{% url 'analytics:student_directory' %}?skill={{ item.skill__name }}" class="btn btn-sm btn-outline-secondary">
+                        <i class="bi bi-people me-1"></i> View Students
+                      </a>
+                    </td>
+                  </tr>
+                {% empty %}
+                  <tr>
+                    <td colspan="6" class="text-center py-5 text-muted">
+                      <i class="bi bi-boxes fs-1 d-block mb-2 text-secondary"></i>
+                      <div class="fw-semibold">No student competencies recorded yet.</div>
+                      <div class="small">Skills logged by your enrolled students will be aggregated here.</div>
+                    </td>
+                  </tr>
+                {% endfor %}
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+      </main>
+    </div>
+  </div>
+</div>
+{% endblock %}

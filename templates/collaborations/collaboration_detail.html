@@ -1,0 +1,102 @@
+{% extends 'base.html' %}
+
+{% block title %}{{ collab.title }} | Industry Partnerships{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+  <div class="mb-3">
+    <a href="{% url 'collaborations:collaboration_list' %}" class="text-secondary small text-decoration-none">
+      <i class="bi bi-arrow-left me-1"></i> Back to Industry Partnerships
+    </a>
+  </div>
+
+  <div class="row g-3">
+    <!-- Left Column: Details -->
+    <div class="col-lg-8">
+      <div class="card border mb-4" style="background-color: #FFFFFF; border-radius: 8px;">
+        <div class="card-body p-4">
+          <div class="d-flex justify-content-between align-items-start mb-2">
+            <span class="badge bg-light text-secondary border small">{{ collab.get_collaboration_type_display }}</span>
+            <span class="text-secondary small">Duration: {{ collab.duration }}</span>
+          </div>
+
+          <h1 class="h5 fw-semibold text-dark mb-1" style="font-size: 1.125rem;">{{ collab.title }}</h1>
+          <div class="small text-secondary mb-3">
+            <span class="fw-medium text-dark">{{ collab.company.name|default:"Industry Partner" }}</span> &bull; 
+            <span>{{ collab.location }}</span>
+          </div>
+
+          <div class="row g-2 p-3 bg-light rounded border mb-4 text-center" style="font-size: 0.8125rem;">
+            <div class="col-6 col-md-4 border-end">
+              <span class="text-secondary d-block">Funding / Grant</span>
+              <span class="fw-semibold text-success">{{ collab.funding_or_grant|default:"Sponsored" }}</span>
+            </div>
+            <div class="col-6 col-md-4 border-end">
+              <span class="text-secondary d-block">Target Department</span>
+              <span class="fw-semibold text-dark">{{ collab.target_departments }}</span>
+            </div>
+            <div class="col-12 col-md-4">
+              <span class="text-secondary d-block">Deadline</span>
+              <span class="fw-semibold text-dark">{{ collab.deadline|date:"d M Y" }}</span>
+            </div>
+          </div>
+
+          <h2 class="h6 fw-semibold text-dark mb-2" style="font-size: 0.9375rem;">Program Overview &amp; Objectives</h2>
+          <div class="text-secondary small mb-4" style="line-height: 1.6; white-space: pre-line;">{{ collab.description }}</div>
+
+          {% if collab.expected_outcomes %}
+            <h2 class="h6 fw-semibold text-dark mb-2" style="font-size: 0.9375rem;">Expected Outcomes &amp; Deliverables</h2>
+            <div class="text-secondary small mb-4" style="line-height: 1.6; white-space: pre-line;">{{ collab.expected_outcomes }}</div>
+          {% endif %}
+
+          {% if collab.eligibility %}
+            <h2 class="h6 fw-semibold text-dark mb-2" style="font-size: 0.9375rem;">Eligibility &amp; Prerequisites</h2>
+            <div class="text-secondary small mb-0" style="line-height: 1.6; white-space: pre-line;">{{ collab.eligibility }}</div>
+          {% endif %}
+        </div>
+      </div>
+    </div>
+
+    <!-- Right Column: Proposal Submission -->
+    <div class="col-lg-4">
+      <div class="card border sticky-top" style="top: 72px; background-color: #FFFFFF; border-radius: 8px;">
+        <div class="card-body p-3.5">
+          <h2 class="h6 fw-semibold text-dark mb-3 pb-2 border-bottom" style="font-size: 0.9375rem;">
+            Faculty Application
+          </h2>
+
+          {% if user.is_authenticated and user.is_faculty %}
+            {% if is_applied %}
+              <div class="p-3 bg-light rounded border text-center mb-0">
+                <i class="bi bi-check-circle-fill fs-4 text-success d-block mb-1"></i>
+                <div class="fw-semibold text-dark small">Proposal Submitted</div>
+                <p class="small text-secondary mb-0">Status: <strong>{{ existing_app.get_status_display }}</strong></p>
+              </div>
+            {% else %}
+              <form method="post" action="{% url 'collaborations:apply_collaboration' pk=collab.id %}">
+                {% csrf_token %}
+                <div class="mb-3">
+                  <label class="form-label small fw-medium text-dark">Proposed Methodology *</label>
+                  {{ form.proposal }}
+                </div>
+                <div class="mb-3">
+                  <label class="form-label small fw-medium text-dark">Past Publications / Patents</label>
+                  {{ form.experience_summary }}
+                </div>
+                <button type="submit" class="btn btn-primary btn-sm w-100">
+                  Submit Proposal
+                </button>
+              </form>
+            {% endif %}
+          {% elif not user.is_authenticated %}
+            <p class="small text-secondary mb-3">Sign in as a faculty member to apply for this collaboration opportunity.</p>
+            <a href="{% url 'accounts:login' %}?next={{ request.path }}" class="btn btn-primary btn-sm w-100">Sign In as Faculty</a>
+          {% else %}
+            <p class="small text-secondary mb-0">This opportunity is open to accredited academic faculty members.</p>
+          {% endif %}
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

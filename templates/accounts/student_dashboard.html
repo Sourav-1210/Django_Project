@@ -1,0 +1,614 @@
+{% extends 'base.html' %}
+
+{% block title %}Student Workspace | {{ student.full_name }} | Nest{% endblock %}
+
+{% block content %}
+<div class="dashboard-workspace py-4">
+  <div class="container-fluid px-lg-4 px-xl-5">
+    
+    <!-- Breadcrumb -->
+    <nav aria-label="breadcrumb" class="mb-3">
+      <ol class="breadcrumb small">
+        <li class="breadcrumb-item"><a href="{% url 'core:home' %}" class="text-secondary"><i class="bi bi-house-door me-1"></i>Home</a></li>
+        <li class="breadcrumb-item active text-dark fw-semibold" aria-current="page">Student Workspace</li>
+      </ol>
+    </nav>
+
+    <div class="row g-4">
+      
+      <!-- ====================================================================
+           LEFT COLUMN: ENTERPRISE SIDEBAR NAVIGATION (SkillSync / Linear Style)
+           ==================================================================== -->
+      <aside class="col-12 col-md-4 col-lg-3 col-xl-2">
+        {% include 'includes/student_sidebar.html' %}
+      </aside>
+
+      <!-- ====================================================================
+           RIGHT COLUMN: MAIN STUDENT WORKSPACE
+           ==================================================================== -->
+      <main class="col-12 col-md-8 col-lg-9 col-xl-10">
+
+        <!-- 1. Header Card (Fintech Profile Header v2) -->
+        <div class="aic-profile-header">
+          <div class="row align-items-center g-3">
+            <!-- Left: Avatar + Identity + Metadata Chips -->
+            <div class="col-lg-7">
+              <div class="d-flex align-items-start gap-3">
+                <span class="aic-profile-avatar">
+                  {{ student.full_name|slice:":1" }}
+                </span>
+                <div class="min-w-0 flex-grow-1">
+                  <div class="d-flex flex-wrap align-items-center gap-2 mb-1">
+                    <h2 class="aic-profile-name">{{ student.full_name }}</h2>
+                    {% if student.is_placed %}
+                      <span class="aic-profile-status-badge placed"><i class="bi bi-check-circle-fill me-1"></i> Placed</span>
+                    {% else %}
+                      <span class="aic-profile-status-badge seeking">Actively Seeking</span>
+                    {% endif %}
+                  </div>
+                  <p class="aic-profile-degree">
+                    {{ student.degree }} &bull; {{ student.branch }}{% if student.institution %} &bull; {{ student.institution.name }}{% endif %}
+                  </p>
+                  <div class="aic-profile-meta-row">
+                    <span class="aic-profile-meta-chip">Roll: {{ student.roll_number|default:"Not Assigned" }}</span>
+                    <span class="aic-profile-meta-chip">CGPA: {{ student.cgpa }}</span>
+                    <span class="aic-profile-meta-chip">Class of {{ student.graduation_year }}</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Right: Profile Strength + Actions -->
+            <div class="col-lg-5">
+              <div class="aic-profile-strength">
+                <div class="d-flex justify-content-between align-items-center">
+                  <span class="text-secondary fw-medium" style="font-size: 0.75rem;">Profile Strength</span>
+                  <span class="fw-semibold text-primary" style="font-size: 0.8125rem;">{{ profile_completion_pct }}%</span>
+                </div>
+                <div class="aic-strength-bar" role="progressbar" aria-valuenow="{{ profile_completion_pct }}" aria-valuemin="0" aria-valuemax="100">
+                  <div class="aic-strength-fill" style="width: {{ profile_completion_pct }}%;"></div>
+                </div>
+                {% if actionable_profile_tips %}
+                  <div class="text-secondary text-truncate" style="font-size: 0.72rem;">
+                    Next: <a href="{% url 'accounts:profile_edit' %}" class="text-primary text-decoration-none">{{ actionable_profile_tips.0 }}</a>
+                  </div>
+                {% endif %}
+              </div>
+
+              <div class="aic-profile-actions">
+                <a href="{% url 'accounts:public_portfolio' username=student.user.username %}" class="btn btn-secondary btn-sm" target="_blank">
+                  <i class="bi bi-eye me-1"></i> View Portfolio
+                </a>
+                <a href="{% url 'accounts:profile_edit' %}" class="btn btn-primary btn-sm">
+                  <i class="bi bi-pencil me-1"></i> Edit Profile
+                </a>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 2. Metric KPI Cards (Row of 4, Stripe Billing Style Image 2) -->
+        <div class="row g-3 mb-4">
+          <!-- Total Applications -->
+          <div class="col-6 col-lg-3">
+            <div class="aic-kpi-card">
+              <div>
+                <div class="aic-kpi-header">
+                  <span class="aic-kpi-title">
+                    Total Applications <i class="bi bi-info-circle text-muted" title="All submitted applications"></i>
+                  </span>
+                  <span class="text-secondary small" style="font-size: 0.72rem;">All time</span>
+                </div>
+                <div class="d-flex align-items-baseline gap-2">
+                  <div class="aic-kpi-value">{{ total_applied }}</div>
+                  {% if total_applied > 0 %}
+                    <span class="aic-trend-pill positive"><i class="bi bi-arrow-up-short"></i> Active</span>
+                  {% endif %}
+                </div>
+                <div class="aic-kpi-subtext">Submitted across roles</div>
+                <svg class="aic-kpi-sparkline" viewBox="0 0 100 24" preserveAspectRatio="none">
+                  <path d="M0,20 Q25,18 50,10 T100,6" fill="none" stroke="#2563EB" stroke-width="2"/>
+                  <path d="M0,20 Q25,18 50,10 T100,6 L100,24 L0,24 Z" fill="rgba(37,99,235,0.06)"/>
+                </svg>
+              </div>
+              <a href="{% url 'applications:student_applications' %}" class="aic-kpi-link">
+                View breakdown &rsaquo;
+              </a>
+            </div>
+          </div>
+
+          <!-- Shortlisted / Offers -->
+          <div class="col-6 col-lg-3">
+            <div class="aic-kpi-card">
+              <div>
+                <div class="aic-kpi-header">
+                  <span class="aic-kpi-title">
+                    Shortlisted / Offers <i class="bi bi-info-circle text-muted" title="In review or accepted"></i>
+                  </span>
+                  <span class="text-secondary small" style="font-size: 0.72rem;">Pipeline</span>
+                </div>
+                <div class="d-flex align-items-baseline gap-2">
+                  <div class="aic-kpi-value text-primary">{{ total_shortlisted }}</div>
+                  {% if total_shortlisted > 0 %}
+                    <span class="aic-trend-pill positive">+{{ total_shortlisted }}</span>
+                  {% endif %}
+                </div>
+                <div class="aic-kpi-subtext">In review or selected</div>
+                <svg class="aic-kpi-sparkline" viewBox="0 0 100 24" preserveAspectRatio="none">
+                  <path d="M0,22 Q30,19 60,12 T100,4" fill="none" stroke="#059669" stroke-width="2"/>
+                  <path d="M0,22 Q30,19 60,12 T100,4 L100,24 L0,24 Z" fill="rgba(5,150,105,0.06)"/>
+                </svg>
+              </div>
+              <a href="{% url 'applications:student_applications' %}" class="aic-kpi-link">
+                View status &rsaquo;
+              </a>
+            </div>
+          </div>
+
+          <!-- Active Opportunities -->
+          <div class="col-6 col-lg-3">
+            <div class="aic-kpi-card">
+              <div>
+                <div class="aic-kpi-header">
+                  <span class="aic-kpi-title">
+                    Active Openings <i class="bi bi-info-circle text-muted" title="Live postings available for application"></i>
+                  </span>
+                  <span class="text-secondary small" style="font-size: 0.72rem;">Campus</span>
+                </div>
+                <div class="d-flex align-items-baseline gap-2">
+                  <div class="aic-kpi-value text-dark">{{ active_opportunities_count }}</div>
+                  <span class="badge bg-light text-secondary border small" style="font-size: 0.7rem;">Live</span>
+                </div>
+                <div class="aic-kpi-subtext">Open on platform</div>
+                <svg class="aic-kpi-sparkline" viewBox="0 0 100 24" preserveAspectRatio="none">
+                  <path d="M0,16 Q35,8 70,14 T100,8" fill="none" stroke="#6366F1" stroke-width="2"/>
+                  <path d="M0,16 Q35,8 70,14 T100,8 L100,24 L0,24 Z" fill="rgba(99,102,241,0.06)"/>
+                </svg>
+              </div>
+              <a href="{% url 'opportunities:opportunity_list' %}" class="aic-kpi-link">
+                Browse all &rsaquo;
+              </a>
+            </div>
+          </div>
+
+          <!-- Verified Credentials -->
+          <div class="col-6 col-lg-3">
+            <div class="aic-kpi-card">
+              <div>
+                <div class="aic-kpi-header">
+                  <span class="aic-kpi-title">
+                    Credentials <i class="bi bi-info-circle text-muted" title="Verified digital credentials"></i>
+                  </span>
+                  <span class="text-secondary small" style="font-size: 0.72rem;">Verified</span>
+                </div>
+                <div class="d-flex align-items-baseline gap-2">
+                  <div class="aic-kpi-value text-success">{{ verified_creds_count }}</div>
+                  <span class="aic-trend-pill positive">&check; Valid</span>
+                </div>
+                <div class="aic-kpi-subtext">{{ pending_creds_count }} pending review</div>
+                <svg class="aic-kpi-sparkline" viewBox="0 0 100 24" preserveAspectRatio="none">
+                  <path d="M0,18 Q40,16 65,8 T100,4" fill="none" stroke="#10B981" stroke-width="2"/>
+                  <path d="M0,18 Q40,16 65,8 T100,4 L100,24 L0,24 Z" fill="rgba(16,185,129,0.06)"/>
+                </svg>
+              </div>
+              <a href="{% url 'credentials:my_credentials' %}" class="aic-kpi-link">
+                View certificates &rsaquo;
+              </a>
+            </div>
+          </div>
+        </div>
+
+        <!-- 3. Application Status Tracking Table (SkillSync Image 3 Style) -->
+        <div class="card border mb-4" style="background-color: #FFFFFF; border-radius: 12px; overflow: hidden; box-shadow: 0 1px 3px 0 rgba(0,0,0,0.05);">
+          <div class="p-3 border-bottom d-flex justify-content-between align-items-center flex-wrap gap-2" style="background-color: #FFFFFF;">
+            <div>
+              <h5 class="fw-bold mb-0 text-dark" style="font-size: 1.0625rem;">
+                <i class="bi bi-file-earmark-text text-primary me-2"></i> Application Status Tracker
+              </h5>
+              <div class="text-secondary small" style="font-size: 0.78125rem;">Real-time pipeline tracking across submitted recruitment drives</div>
+            </div>
+            <a href="{% url 'applications:student_applications' %}" class="btn btn-sm btn-secondary">
+              View Full History <i class="bi bi-arrow-right ms-1"></i>
+            </a>
+          </div>
+
+          <div class="table-responsive">
+            <table class="aic-table align-middle">
+              <thead>
+                <tr>
+                  <th style="min-width: 220px;">Opportunity & Role <i class="bi bi-chevron-expand ms-1 text-muted"></i></th>
+                  <th>Employer</th>
+                  <th>Applied On</th>
+                  <th class="text-center">Match Score</th>
+                  <th>Current Status</th>
+                  <th class="text-end">Actions</th>
+                </tr>
+              </thead>
+              <tbody>
+                {% for app in applications %}
+                  <tr>
+                    <td>
+                      <a href="{% url 'opportunities:opportunity_detail' pk=app.opportunity.id %}" class="fw-semibold text-dark text-decoration-none d-block hover-teal">
+                        {{ app.opportunity.title }}
+                      </a>
+                      <span class="text-secondary small" style="font-size: 0.75rem;">
+                        {{ app.opportunity.get_work_mode_display }} &bull; {{ app.opportunity.location }}
+                      </span>
+                    </td>
+                    <td>
+                      <div class="fw-medium text-dark">{{ app.opportunity.company.name }}</div>
+                      <div class="text-secondary small" style="font-size: 0.75rem;">Partner Employer</div>
+                    </td>
+                    <td class="text-secondary small">
+                      {{ app.applied_at|date:"M d, Y" }}
+                    </td>
+                    <td class="text-center">
+                      <div class="aic-score-ring {% if app.compatibility_score >= 75 %}score-high{% elif app.compatibility_score >= 50 %}score-fair{% else %}score-low{% endif %}" style="--score-val: {{ app.compatibility_score|floatformat:0 }};" title="Score: {{ app.compatibility_score|floatformat:0 }}%">
+                        <span>{{ app.compatibility_score|floatformat:0 }}</span>
+                      </div>
+                    </td>
+                    <td>
+                      <span class="aic-status-pill {% if app.status == 'ACCEPTED' %}status-hired{% elif app.status == 'INTERVIEW' or app.status == 'SHORTLISTED' %}status-interviewing{% elif app.status == 'REJECTED' %}status-danger{% else %}status-warning{% endif %}">
+                        <span class="aic-status-dot"></span>
+                        {{ app.get_status_display }}
+                      </span>
+                    </td>
+                    <td class="text-end">
+                      <div class="d-inline-flex gap-1">
+                        {% if app.status == 'ACCEPTED' or app.status == 'SHORTLISTED' %}
+                          <a href="{% url 'applications:progress_log_list' application_id=app.id %}" class="btn btn-sm btn-secondary rounded-pill px-2.5" style="font-size: 0.75rem;" title="Internship Progress Logs">
+                            <i class="bi bi-journal-text text-primary me-1"></i> Logs
+                          </a>
+                        {% endif %}
+                        <a href="{% url 'opportunities:opportunity_detail' pk=app.opportunity.id %}" class="btn btn-sm btn-secondary rounded-pill px-2.5" style="font-size: 0.75rem;" title="View Opportunity Details">
+                          Details
+                        </a>
+                      </div>
+                    </td>
+                  </tr>
+                {% empty %}
+                  <tr>
+                    <td colspan="6" class="text-center py-5 text-muted">
+                      <div class="py-2">
+                        <i class="bi bi-inbox fs-2 text-secondary opacity-50 mb-2 d-block"></i>
+                        <p class="mb-1 fw-medium text-dark">You haven't submitted any applications yet.</p>
+                        <p class="small text-secondary mb-3">Explore matching openings calibrated to your technical competencies.</p>
+                        <a href="{% url 'opportunities:opportunity_list' %}" class="btn btn-sm btn-primary">
+                          <i class="bi bi-search me-1"></i> Browse Openings
+                        </a>
+                      </div>
+                    </td>
+                  </tr>
+                {% endfor %}
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- 4. Recommended Opportunities (Deterministic Skill Matching Engine) -->
+        <div class="aic-reco-section">
+          <div class="aic-reco-header">
+            <div>
+              <h5 class="aic-reco-title">
+                <i class="bi bi-sliders aic-reco-title-icon"></i> Recommended Opportunities For You
+              </h5>
+              <div class="aic-reco-subtitle">Ranked deterministically by competency overlap with your skill profile</div>
+            </div>
+            <a href="{% url 'opportunities:opportunity_list' %}?sort=match" class="btn btn-sm btn-outline-teal-accent">
+              Browse All <i class="bi bi-arrow-right ms-1"></i>
+            </a>
+          </div>
+
+          {% if ranked_opportunities %}
+            <div class="aic-reco-grid">
+              {% for item in ranked_opportunities %}
+                {% with opp=item.opportunity %}
+                  <div class="aic-reco-card">
+                    <div class="aic-reco-card-top">
+                      <span class="aic-opp-type-badge" title="{{ opp.get_opportunity_type_display }}">{{ opp.get_opportunity_type_display }}</span>
+                      <span class="aic-match-pill {% if item.match_percentage >= 75 %}high{% elif item.match_percentage >= 50 %}medium{% else %}low{% endif %}">
+                        {{ item.match_percentage }}% Match
+                      </span>
+                    </div>
+
+                    <h6 class="aic-reco-card-title">
+                      <a href="{% url 'opportunities:opportunity_detail' pk=opp.id %}">
+                        {{ opp.title }}
+                      </a>
+                    </h6>
+                    <div class="aic-reco-card-meta">
+                      <span class="fw-medium text-dark">{{ opp.company.name }}</span> &bull; {{ opp.location }} &bull; {{ opp.get_work_mode_display }}
+                    </div>
+
+                    <div class="aic-reco-alignment">
+                      <div class="d-flex justify-content-between align-items-center mb-1">
+                        <span class="text-secondary">Competency Alignment</span>
+                        <span class="fw-semibold text-dark">{{ item.matched_count }} of {{ item.total_required }} skills</span>
+                      </div>
+                      <div class="progress mb-2" style="height: 4px; background-color: var(--aic-border);">
+                        <div class="progress-bar" style="width: {{ item.match_percentage }}%; background-color: var(--aic-teal-600);"></div>
+                      </div>
+
+                      {% if item.missing_skills %}
+                        <div class="d-flex flex-wrap align-items-center gap-1">
+                          <span class="text-danger fw-medium" style="font-size: 0.7rem;">Missing:</span>
+                          {% for ms in item.missing_skills|slice:":2" %}
+                            <span class="aic-missing-tag">{{ ms.name }}</span>
+                          {% endfor %}
+                          {% if item.missing_skills|length > 2 %}
+                            <span class="text-muted" style="font-size: 0.7rem;">+{{ item.missing_skills|length|add:"-2" }} more</span>
+                          {% endif %}
+                        </div>
+                      {% else %}
+                        <div class="fw-medium" style="color: var(--color-success); font-size: 0.72rem;">
+                          <i class="bi bi-check-circle-fill me-1"></i> All required competencies met
+                        </div>
+                      {% endif %}
+                    </div>
+
+                    <div class="aic-reco-card-footer">
+                      <div>
+                        <span class="aic-stipend-value" style="color: var(--aic-teal-600);">{{ opp.formatted_stipend }}</span>
+                        <span class="aic-stipend-label">{{ opp.duration_months }} Months</span>
+                      </div>
+                      <a href="{% url 'opportunities:opportunity_detail' pk=opp.id %}" class="btn btn-sm btn-primary">
+                        View Breakdown
+                      </a>
+                    </div>
+                  </div>
+                {% endwith %}
+              {% endfor %}
+            </div>
+          {% else %}
+            <div class="p-4 text-center text-muted bg-light rounded border">
+              <i class="bi bi-briefcase fs-3 text-muted mb-2 d-block"></i>
+              <p class="mb-1 fw-medium">No opportunities available to match currently.</p>
+              <p class="small text-secondary mb-0">Check back soon as recruitment partners publish new positions.</p>
+            </div>
+          {% endif %}
+        </div>
+
+        <!-- 5. Two-Column Lower Workspace Section -->
+        <div class="row g-4">
+          
+          <!-- LOWER LEFT: Competency Profile & Assessment History -->
+          <div class="col-lg-6">
+            
+            <!-- Mapped Skills Widget -->
+            <div class="saas-card p-4 mb-4">
+              <div class="d-flex justify-content-between align-items-center mb-3 pb-2 border-bottom">
+                <div>
+                  <h6 class="fw-bold mb-0 text-dark">
+                    <i class="bi bi-check-circle-fill text-success me-1"></i> Assessed Competencies
+                  </h6>
+                  <div class="small text-muted">{{ student_skills.count }} skills mapped to profile</div>
+                </div>
+                <a href="{% url 'skills:assessment_list' %}" class="btn btn-xs btn-teal btn-sm">
+                  <i class="bi bi-pencil-square me-1"></i> Take Test
+                </a>
+              </div>
+
+              <div class="mb-3">
+                {% for ss in student_skills %}
+                  <div class="d-flex justify-content-between align-items-center mb-2 pb-2 border-bottom">
+                    <div>
+                      <span class="fw-semibold text-dark">{{ ss.skill.name }}</span>
+                      {% if ss.verified_by_institution %}
+                        <i class="bi bi-patch-check-fill text-success ms-1" data-bs-toggle="tooltip" title="Institution Verified"></i>
+                      {% endif %}
+                      <div class="small text-muted">
+                        {{ ss.get_proficiency_display_short }} 
+                        {% if ss.is_assessed %}
+                          &bull; <span class="text-teal fw-semibold">{{ ss.assessment_score|floatformat:0 }}% Score</span>
+                        {% endif %}
+                      </div>
+                    </div>
+                    <span class="badge bg-light text-dark border">Level {{ ss.proficiency_level }}/4</span>
+                  </div>
+                {% empty %}
+                  <div class="p-3 text-center text-muted bg-light rounded small mb-3">
+                    No skills mapped yet. Add self-reported competencies or take an assessment.
+                  </div>
+                {% endfor %}
+              </div>
+
+              <!-- Inline Self-Report Skill Form -->
+              <form method="post" action="{% url 'skills:add_student_skill' %}" class="p-3 bg-light rounded border">
+                {% csrf_token %}
+                <div class="small fw-bold mb-2 text-dark">
+                  <i class="bi bi-plus-circle text-teal me-1"></i> Declare Self-Reported Competency
+                </div>
+                <div class="mb-2">
+                  <select name="skill" class="form-select form-select-sm" required>
+                    <option value="">Select Skill...</option>
+                    {% for sk in available_skills %}
+                      <option value="{{ sk.id }}">{{ sk.name }} ({{ sk.get_category_display }})</option>
+                    {% endfor %}
+                  </select>
+                </div>
+                <div class="mb-2">
+                  <select name="proficiency_level" class="form-select form-select-sm" required>
+                    <option value="1">Beginner (1/4)</option>
+                    <option value="2" selected>Intermediate (2/4)</option>
+                    <option value="3">Advanced (3/4)</option>
+                    <option value="4">Expert (4/4)</option>
+                  </select>
+                </div>
+                <button type="submit" class="btn btn-outline-teal btn-sm w-100">
+                  <i class="bi bi-check-lg me-1"></i> Add Competency
+                </button>
+              </form>
+            </div>
+
+            <!-- Technical Assessment Attempts History -->
+            <div class="saas-card p-4 mb-4">
+              <div class="d-flex justify-content-between align-items-center mb-3 pb-2 border-bottom">
+                <div>
+                  <h6 class="fw-bold mb-0 text-dark">
+                    <i class="bi bi-clock-history text-teal me-1"></i> Assessment History
+                  </h6>
+                  <div class="small text-muted">Recent technical competency evaluations</div>
+                </div>
+                <a href="{% url 'skills:assessment_list' %}" class="btn btn-sm btn-outline-secondary">
+                  Browse Tests
+                </a>
+              </div>
+
+              <div class="list-group list-group-flush mb-3">
+                {% for attempt in attempts %}
+                  <div class="list-group-item px-0 py-2 border-bottom">
+                    <div class="d-flex justify-content-between align-items-center">
+                      <div>
+                        <div class="fw-semibold text-dark">{{ attempt.assessment.title }}</div>
+                        <div class="small text-muted">
+                          Score: <span class="fw-bold text-dark">{{ attempt.score_percentage|floatformat:1 }}%</span> &bull; 
+                          {{ attempt.completed_at|date:"d M Y" }}
+                        </div>
+                      </div>
+                      <div class="text-end">
+                        {% if attempt.passed %}
+                          <span class="badge bg-success-subtle text-success border border-success-subtle mb-1">Passed</span>
+                        {% else %}
+                          <span class="badge bg-danger-subtle text-danger border border-danger-subtle mb-1">Retake Needed</span>
+                        {% endif %}
+                        <div>
+                          <a href="{% url 'skills:assessment_result' attempt_id=attempt.id %}" class="btn btn-xs btn-outline-teal btn-sm py-0 px-2" style="font-size: 0.75rem;">
+                            Report
+                          </a>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                {% empty %}
+                  <div class="p-3 text-center text-muted bg-light rounded small">
+                    No assessments taken yet. Take an assessment to earn verified competency seals.
+                  </div>
+                {% endfor %}
+              </div>
+
+              <!-- Skill Gap Analysis Link Box -->
+              <div class="p-3 rounded border bg-light d-flex justify-content-between align-items-center">
+                <div>
+                  <div class="fw-semibold text-dark small"><i class="bi bi-compass text-teal me-1"></i> Benchmark with Industry Requirements</div>
+                  <div class="text-muted" style="font-size: 0.75rem;">Analyze competency gaps for targeted job roles</div>
+                </div>
+                <a href="{% url 'skills:skill_gap_analysis' %}" class="btn btn-xs btn-teal btn-sm">
+                  Run Analysis
+                </a>
+              </div>
+            </div>
+
+          </div>
+
+          <!-- LOWER RIGHT: Digital Credential Ledger & Learning Resources -->
+          <div class="col-lg-6">
+            
+            <!-- Digital Credentials Card -->
+            <div class="saas-card p-4 mb-4">
+              <div class="d-flex justify-content-between align-items-center mb-3 pb-2 border-bottom">
+                <div>
+                  <h6 class="fw-bold mb-0 text-dark">
+                    <i class="bi bi-patch-check-fill text-warning me-1"></i> Verified Credentials Ledger
+                  </h6>
+                  <div class="small text-muted">Institutional and industry tamper-proof seals</div>
+                </div>
+                <a href="{% url 'credentials:submit_credential' %}" class="btn btn-xs btn-teal btn-sm">
+                  <i class="bi bi-cloud-arrow-up me-1"></i> Submit
+                </a>
+              </div>
+
+              <!-- Status Mini-Pills -->
+              <div class="d-flex gap-2 mb-3">
+                <span class="badge bg-success-subtle text-success border border-success-subtle small px-2 py-1">
+                  {{ verified_creds_count }} Verified
+                </span>
+                <span class="badge bg-warning-subtle text-warning border border-warning-subtle small px-2 py-1">
+                  {{ pending_creds_count }} Pending
+                </span>
+                {% if rejected_creds_count %}
+                  <span class="badge bg-danger-subtle text-danger border border-danger-subtle small px-2 py-1">
+                    {{ rejected_creds_count }} Rejected
+                  </span>
+                {% endif %}
+              </div>
+
+              <!-- Credentials List -->
+              <div class="mb-3">
+                {% for cred in recent_credentials %}
+                  <div class="p-3 mb-2 rounded border bg-white shadow-xs">
+                    <div class="d-flex justify-content-between align-items-start mb-1">
+                      <div class="fw-semibold text-dark">{{ cred.title }}</div>
+                      {% if cred.status == 'VERIFIED' %}
+                        <span class="badge bg-success-subtle text-success border border-success-subtle">
+                          <i class="bi bi-check-circle-fill me-1"></i> Verified
+                        </span>
+                      {% elif cred.status == 'PENDING' %}
+                        <span class="badge bg-warning-subtle text-warning border border-warning-subtle">
+                          <i class="bi bi-hourglass-split me-1"></i> Pending
+                        </span>
+                      {% else %}
+                        <span class="badge bg-danger-subtle text-danger border border-danger-subtle">
+                          <i class="bi bi-x-circle-fill me-1"></i> Rejected
+                        </span>
+                      {% endif %}
+                    </div>
+                    <div class="small text-muted mb-2">
+                      {{ cred.issuing_organization }} &bull; Issued: {{ cred.issue_date|date:"M Y" }}
+                    </div>
+
+                    {% if cred.is_verified and cred.verification_token %}
+                      <div class="pt-2 border-top d-flex justify-content-between align-items-center">
+                        <span class="badge bg-teal text-white small" style="background-color: var(--color-teal-accent); font-size: 0.7rem;">
+                          <i class="bi bi-shield-check me-1"></i> Cryptographically Signed
+                        </span>
+                        <a href="{% url 'credentials:public_verify' token=cred.verification_token %}" class="small text-teal text-decoration-none" target="_blank">
+                          Verify Proof <i class="bi bi-box-arrow-up-right ms-1"></i>
+                        </a>
+                      </div>
+                    {% endif %}
+                  </div>
+                {% empty %}
+                  <div class="p-3 text-center text-muted bg-light rounded small mb-3">
+                    No credentials recorded yet. Submit certifications for institutional verification.
+                  </div>
+                {% endfor %}
+              </div>
+
+              <div class="text-center pt-2 border-top">
+                <a href="{% url 'credentials:my_credentials' %}" class="small text-teal fw-semibold text-decoration-none">
+                  View Full Credential Ledger <i class="bi bi-arrow-right ms-1"></i>
+                </a>
+              </div>
+            </div>
+
+            <!-- Learning Resources Card -->
+            <div class="saas-card p-4">
+              <div class="d-flex justify-content-between align-items-center mb-3 pb-2 border-bottom">
+                <h6 class="fw-bold mb-0 text-dark">
+                  <i class="bi bi-journal-code text-primary me-1"></i> Learning & Upskilling
+                </h6>
+                <a href="{% url 'skills:learning_resources_list' %}" class="btn btn-xs btn-outline-primary btn-sm">
+                  Explore All
+                </a>
+              </div>
+              <div class="p-3 rounded border" style="background-color: var(--color-primary-navy-subtle);">
+                <div class="fw-semibold text-dark mb-1">Bridge Your Competency Gaps</div>
+                <p class="small text-muted mb-2">
+                  Access curated courses, industry tutorials, and official technical documentation mapped to active recruiter job descriptions.
+                </p>
+                <a href="{% url 'skills:learning_resources_list' %}" class="btn btn-sm btn-outline-teal">
+                  <i class="bi bi-book me-1"></i> Access Curated Resources
+                </a>
+              </div>
+            </div>
+
+          </div>
+
+        </div>
+
+      </main>
+
+    </div>
+  </div>
+</div>
+{% endblock %}

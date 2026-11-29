@@ -1,0 +1,235 @@
+﻿{% extends 'base.html' %}
+
+{% block title %}Application Tracker | {{ institution.name|default:"Nest" }}{% endblock %}
+
+{% block content %}
+<div class="dashboard-workspace py-4">
+  <div class="container-fluid px-lg-4 px-xl-5">
+    
+    <!-- Breadcrumb -->
+    <nav aria-label="breadcrumb" class="mb-3">
+      <ol class="breadcrumb small">
+        <li class="breadcrumb-item"><a href="{% url 'core:home' %}" class="text-secondary"><i class="bi bi-house-door me-1"></i>Home</a></li>
+        <li class="breadcrumb-item"><a href="{% url 'analytics:institution_dashboard' %}" class="text-secondary">Institution Workspace</a></li>
+        <li class="breadcrumb-item active text-dark fw-semibold" aria-current="page">Application Tracker</li>
+      </ol>
+    </nav>
+
+    <div class="row g-4">
+      
+      <!-- ====================================================================
+           LEFT COLUMN: INSTITUTION SIDEBAR
+           ==================================================================== -->
+      <aside class="col-12 col-md-4 col-lg-3 col-xl-2">
+        {% include 'includes/institution_sidebar.html' %}
+      </aside>
+
+      <!-- ====================================================================
+           RIGHT COLUMN: APPLICATION TRACKER
+           ==================================================================== -->
+      <main class="col-12 col-md-8 col-lg-9 col-xl-10">
+        
+        <div class="d-flex justify-content-between align-items-center mb-4 flex-wrap gap-2">
+          <div>
+            <h3 class="fw-bold mb-1 text-dark">Campus Application Tracker</h3>
+            <p class="text-secondary small mb-0">
+              Track multi-stage candidate progressions across recruiting organizations.
+            </p>
+          </div>
+          <div class="d-flex gap-2">
+            <a href="{% url 'analytics:export_placement_csv' %}" class="btn btn-outline-secondary btn-sm">
+              <i class="bi bi-download me-1"></i> Export Data CSV
+            </a>
+          </div>
+        </div>
+
+        <!-- Stage Filter Navigation Tabs -->
+        <div class="mb-4">
+          <ul class="nav nav-pills gap-1 flex-wrap">
+            <li class="nav-item">
+              <a class="nav-link {% if not status_filter %}active{% endif %}" href="?opportunity={{ opportunity_filter }}&q={{ search_query }}">
+                All Stages <span class="badge bg-secondary ms-1">{{ total_count }}</span>
+              </a>
+            </li>
+            <li class="nav-item">
+              <a class="nav-link {% if status_filter == 'APPLIED' %}active{% endif %}" href="?status=APPLIED&opportunity={{ opportunity_filter }}&q={{ search_query }}">
+                Applied <span class="badge bg-primary ms-1">{{ applied_count }}</span>
+              </a>
+            </li>
+            <li class="nav-item">
+              <a class="nav-link {% if status_filter == 'UNDER_REVIEW' %}active{% endif %}" href="?status=UNDER_REVIEW&opportunity={{ opportunity_filter }}&q={{ search_query }}">
+                Under Review <span class="badge bg-warning text-dark ms-1">{{ under_review_count }}</span>
+              </a>
+            </li>
+            <li class="nav-item">
+              <a class="nav-link {% if status_filter == 'SHORTLISTED' %}active{% endif %}" href="?status=SHORTLISTED&opportunity={{ opportunity_filter }}&q={{ search_query }}">
+                Shortlisted <span class="badge bg-info text-white ms-1">{{ shortlisted_count }}</span>
+              </a>
+            </li>
+            <li class="nav-item">
+              <a class="nav-link {% if status_filter == 'INTERVIEW' %}active{% endif %}" href="?status=INTERVIEW&opportunity={{ opportunity_filter }}&q={{ search_query }}">
+                Interview <span class="badge bg-primary ms-1">{{ interview_count }}</span>
+              </a>
+            </li>
+            <li class="nav-item">
+              <a class="nav-link {% if status_filter == 'ACCEPTED' %}active{% endif %}" href="?status=ACCEPTED&opportunity={{ opportunity_filter }}&q={{ search_query }}">
+                Accepted / Placed <span class="badge bg-success ms-1">{{ accepted_count }}</span>
+              </a>
+            </li>
+            <li class="nav-item">
+              <a class="nav-link {% if status_filter == 'REJECTED' %}active{% endif %}" href="?status=REJECTED&opportunity={{ opportunity_filter }}&q={{ search_query }}">
+                Rejected <span class="badge bg-danger ms-1">{{ rejected_count }}</span>
+              </a>
+            </li>
+          </ul>
+        </div>
+
+        <!-- Applications Table Card (SkillSync Image 3 Style) -->
+        <div class="card border mb-4" style="background-color: #FFFFFF; border-radius: 12px; overflow: hidden; box-shadow: 0 1px 3px 0 rgba(0,0,0,0.05);">
+          <!-- Card Header & Filter Toolbar -->
+          <div class="p-3 border-bottom d-flex justify-content-between align-items-center flex-wrap gap-2" style="background-color: #FFFFFF;">
+            <div class="d-flex align-items-center gap-2">
+              <span class="fw-bold text-dark" style="font-size: 1.0625rem;">Candidates</span>
+              <span class="text-secondary small">({{ total_count }} candidates applied)</span>
+            </div>
+            <div class="d-flex align-items-center gap-2">
+              <form method="get" class="d-flex align-items-center gap-2">
+                {% if status_filter %}
+                  <input type="hidden" name="status" value="{{ status_filter }}">
+                {% endif %}
+                <div class="input-group input-group-sm" style="width: 240px;">
+                  <span class="input-group-text bg-white border-end-0 text-muted"><i class="bi bi-search"></i></span>
+                  <input type="text" name="q" class="form-control border-start-0" placeholder="Search candidate..." value="{{ search_query }}">
+                </div>
+                <select name="opportunity" class="form-select form-select-sm" style="width: 200px;" onchange="this.form.submit()">
+                  <option value="">All Roles</option>
+                  {% for opp in opportunities %}
+                    <option value="{{ opp.id }}" {% if opportunity_filter == opp.id|stringformat:"s" %}selected{% endif %}>
+                      {{ opp.title|truncatechars:22 }}
+                    </option>
+                  {% endfor %}
+                </select>
+                <button type="submit" class="btn btn-sm btn-secondary d-flex align-items-center gap-1">
+                  <i class="bi bi-funnel"></i> Filters
+                </button>
+              </form>
+            </div>
+          </div>
+
+          <!-- SkillSync Enterprise Data Table -->
+          <div class="table-responsive">
+            <table class="aic-table align-middle">
+              <thead>
+                <tr>
+                  <th style="width: 40px;" class="text-center">
+                    <input type="checkbox" class="form-check-input" aria-label="Select all candidates">
+                  </th>
+                  <th style="min-width: 200px;">Candidate <i class="bi bi-chevron-expand ms-1 text-muted"></i></th>
+                  <th>Applied Opportunity</th>
+                  <th>Applied On <i class="bi bi-chevron-expand ms-1 text-muted"></i></th>
+                  <th class="text-center">Match Score</th>
+                  <th>Status <i class="bi bi-chevron-expand ms-1 text-muted"></i></th>
+                  <th class="text-center">Interview</th>
+                  <th class="text-end">Actions</th>
+                </tr>
+              </thead>
+              <tbody>
+                {% for app in page_obj %}
+                  <tr>
+                    <td class="text-center">
+                      <input type="checkbox" class="form-check-input" aria-label="Select candidate">
+                    </td>
+                    <td>
+                      <div class="d-flex align-items-center gap-2.5">
+                        <div class="aic-avatar-circle">
+                          {{ app.student.user.first_name|default:app.student.user.username|slice:":1"|upper }}
+                        </div>
+                        <div>
+                          <a href="{% url 'analytics:institution_student_detail' pk=app.student.pk %}" class="fw-semibold text-dark text-decoration-none d-block">
+                            {{ app.student.full_name }}
+                          </a>
+                          <span class="text-secondary small" style="font-size: 0.78125rem;">
+                            {{ app.student.get_branch_display }} &bull; CGPA {{ app.student.cgpa|default:"--" }}
+                          </span>
+                        </div>
+                      </div>
+                    </td>
+                    <td>
+                      <div class="fw-medium text-dark">{{ app.opportunity.title }}</div>
+                      <div class="text-secondary small" style="font-size: 0.78125rem;">{{ app.opportunity.company.name|default:"Partner Employer" }}</div>
+                    </td>
+                    <td class="text-secondary small">
+                      {{ app.applied_at|date:"M d, Y" }}
+                    </td>
+                    <td class="text-center">
+                      <div class="aic-score-ring {% if app.compatibility_score >= 75 %}score-high{% elif app.compatibility_score >= 50 %}score-fair{% else %}score-low{% endif %}" style="--score-val: {{ app.compatibility_score|default:75|floatformat:0 }};" title="Score: {{ app.compatibility_score|default:75|floatformat:0 }}%">
+                        <span>{{ app.compatibility_score|default:75|floatformat:0 }}</span>
+                      </div>
+                    </td>
+                    <td>
+                      <span class="aic-status-pill {% if app.status == 'ACCEPTED' %}status-hired{% elif app.status == 'INTERVIEW' or app.status == 'SHORTLISTED' %}status-interviewing{% elif app.status == 'REJECTED' %}status-danger{% else %}status-warning{% endif %}">
+                        <span class="aic-status-dot"></span>
+                        {{ app.get_status_display }}
+                      </span>
+                    </td>
+                    <td class="text-center">
+                      <a href="{% url 'analytics:institution_student_detail' pk=app.student.pk %}" class="btn btn-sm btn-secondary rounded-pill px-3" style="font-size: 0.75rem;">
+                        <i class="bi bi-calendar-event me-1 text-primary"></i> Review
+                      </a>
+                    </td>
+                    <td class="text-end">
+                      <div class="d-inline-flex gap-1">
+                        <a href="{% url 'analytics:institution_student_detail' pk=app.student.pk %}" class="btn btn-sm btn-icon text-secondary hover-primary" title="View Candidate Profile">
+                          <i class="bi bi-pencil-square"></i>
+                        </a>
+                        {% if app.student.has_resume %}
+                          <a href="{% url 'accounts:serve_resume' username=app.student.user.username %}" target="_blank" class="btn btn-sm btn-icon text-secondary hover-primary" title="Download Verified Resume">
+                            <i class="bi bi-file-earmark-pdf"></i>
+                          </a>
+                        {% endif %}
+                      </div>
+                    </td>
+                  </tr>
+                {% empty %}
+                  <tr>
+                    <td colspan="8" class="text-center py-5 text-muted">
+                      <i class="bi bi-people fs-1 d-block mb-2 text-secondary opacity-50"></i>
+                      <div class="fw-semibold">No applications found in this stage.</div>
+                      <div class="small">Try resetting your stage or search filter.</div>
+                    </td>
+                  </tr>
+                {% endfor %}
+              </tbody>
+            </table>
+          </div>
+
+          <!-- Pagination -->
+          {% if page_obj.has_other_pages %}
+            <div class="p-3 border-top d-flex justify-content-between align-items-center flex-wrap gap-2">
+              <div class="small text-muted">
+                Showing page {{ page_obj.number }} of {{ page_obj.paginator.num_pages }}
+              </div>
+              <nav aria-label="Page navigation">
+                <ul class="pagination pagination-sm mb-0">
+                  {% if page_obj.has_previous %}
+                    <li class="page-item">
+                      <a class="page-link" href="?page={{ page_obj.previous_page_number }}&status={{ status_filter }}&opportunity={{ opportunity_filter }}&q={{ search_query }}">&laquo; Previous</a>
+                    </li>
+                  {% endif %}
+                  <li class="page-item active"><span class="page-link">{{ page_obj.number }}</span></li>
+                  {% if page_obj.has_next %}
+                    <li class="page-item">
+                      <a class="page-link" href="?page={{ page_obj.next_page_number }}&status={{ status_filter }}&opportunity={{ opportunity_filter }}&q={{ search_query }}">Next &raquo;</a>
+                    </li>
+                  {% endif %}
+                </ul>
+              </nav>
+            </div>
+          {% endif %}
+        </div>
+
+      </main>
+    </div>
+  </div>
+</div>
+{% endblock %}

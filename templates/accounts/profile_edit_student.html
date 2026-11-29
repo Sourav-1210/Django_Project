@@ -1,0 +1,574 @@
+﻿{% extends 'base.html' %}
+
+{% block title %}Career Profile & Resume Management | {{ student.full_name }} | Nest{% endblock %}
+
+{% block content %}
+<div class="container-fluid px-lg-4 px-xl-5 py-4">
+  
+  <!-- Breadcrumbs & Header -->
+  <nav aria-label="breadcrumb" class="mb-3">
+    <ol class="breadcrumb small">
+      <li class="breadcrumb-item"><a href="{% url 'core:home' %}" class="text-secondary"><i class="bi bi-house-door me-1"></i>Home</a></li>
+      <li class="breadcrumb-item"><a href="{% url 'accounts:student_dashboard' %}" class="text-secondary">Student Workspace</a></li>
+      <li class="breadcrumb-item active text-dark fw-semibold" aria-current="page">Profile & Resume</li>
+    </ol>
+  </nav>
+
+  <div class="d-flex flex-wrap justify-content-between align-items-center mb-4 gap-2">
+    <div>
+      <h2 class="fw-bold mb-1 text-dark">
+        <i class="bi bi-person-lines-fill text-teal me-2" style="color: var(--color-teal-accent);"></i> Career Profile & Resume Management
+      </h2>
+      <p class="text-muted small mb-0">Maintain your academic credentials, technical competencies, and placement documents for campus recruitment</p>
+    </div>
+    <div class="d-flex gap-2">
+      <a href="{% url 'accounts:public_portfolio' username=student.user.username %}" class="btn btn-outline-secondary btn-sm" target="_blank">
+        <i class="bi bi-eye me-1"></i> Public Portfolio
+      </a>
+      <a href="{% url 'accounts:student_dashboard' %}" class="btn btn-outline-teal btn-sm">
+        <i class="bi bi-grid-1x2 me-1"></i> Dashboard
+      </a>
+    </div>
+  </div>
+
+  <!-- Profile Completeness Score Card -->
+  <div class="saas-card p-4 mb-4 border shadow-xs bg-white">
+    <div class="row align-items-center g-3">
+      <div class="col-lg-7">
+        <div class="d-flex justify-content-between align-items-center mb-1">
+          <span class="fw-bold text-dark">
+            <i class="bi bi-speedometer2 text-teal me-1"></i> Placement Profile Strength
+          </span>
+          <span class="fw-bold fs-5 text-teal" style="color: var(--color-teal-accent);">
+            {{ completion_data.score }}%
+          </span>
+        </div>
+        <div class="progress mb-2" style="height: 8px;">
+          <div class="progress-bar" role="progressbar" style="width: {{ completion_data.score }}%; background-color: var(--color-teal-accent);" aria-valuenow="{{ completion_data.score }}" aria-valuemin="0" aria-valuemax="100"></div>
+        </div>
+        
+        <!-- Breakdown Badges -->
+        <div class="d-flex flex-wrap gap-1 mt-2">
+          {% for key, cat in completion_data.breakdown.items %}
+            <span class="badge {% if cat.score == cat.max %}bg-success-subtle text-success border border-success-subtle{% else %}bg-light text-secondary border{% endif %} small" style="font-size: 0.72rem;">
+              {% if cat.score == cat.max %}<i class="bi bi-check-circle-fill me-1"></i>{% endif %}
+              {{ cat.label }}: {{ cat.score }}/{{ cat.max }}
+            </span>
+          {% endfor %}
+        </div>
+      </div>
+
+      <div class="col-lg-5">
+        {% if completion_data.actionable_tips %}
+          <div class="p-3 bg-light rounded border">
+            <div class="small fw-bold text-dark mb-1">
+              <i class="bi bi-lightbulb-fill text-warning me-1"></i> Next Recommendation to Reach 100%:
+            </div>
+            <div class="small text-secondary">
+              {{ completion_data.actionable_tips.0 }}
+            </div>
+          </div>
+        {% else %}
+          <div class="p-3 bg-success-subtle rounded border border-success-subtle text-success small">
+            <i class="bi bi-patch-check-fill me-1"></i> <strong>All profile dimensions complete!</strong> Your candidate profile is verified and optimized for campus hiring drives.
+          </div>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+
+  <div class="row g-4">
+    
+    <!-- ====================================================================
+         LEFT COLUMN: STRUCTURED PROFILE FORMS
+         ==================================================================== -->
+    <div class="col-lg-8">
+      
+      <form method="post" enctype="multipart/form-data" novalidate>
+        {% csrf_token %}
+
+        {% if form.errors %}
+          <div class="alert alert-danger mb-4 shadow-xs" role="alert">
+            <h6 class="fw-bold mb-1"><i class="bi bi-exclamation-triangle-fill me-2"></i> Please correct the form errors:</h6>
+            <ul class="mb-0 small ps-3">
+              {% for field in form %}
+                {% for error in field.errors %}
+                  <li><strong>{{ field.label }}:</strong> {{ error }}</li>
+                {% endfor %}
+              {% endfor %}
+              {% for error in form.non_field_errors %}
+                <li>{{ error }}</li>
+              {% endfor %}
+            </ul>
+          </div>
+        {% endif %}
+
+        <!-- SECTION 1: Personal & Contact Information -->
+        <div class="saas-card p-4 mb-4 border">
+          <div class="d-flex justify-content-between align-items-center mb-3 pb-2 border-bottom">
+            <h5 class="fw-bold mb-0 text-dark">
+              <i class="bi bi-person-badge text-primary me-2"></i> 1. Personal & Contact Information
+            </h5>
+            <span class="badge bg-light text-muted border small">Section 1 of 5</span>
+          </div>
+
+          <div class="row g-3 mb-3">
+            <div class="col-md-6">
+              <label class="form-label fw-semibold small" for="id_first_name">First Name *</label>
+              {{ form.first_name }}
+              {% if form.first_name.errors %}<div class="text-danger small mt-1">{{ form.first_name.errors.0 }}</div>{% endif %}
+            </div>
+            <div class="col-md-6">
+              <label class="form-label fw-semibold small" for="id_last_name">Last Name *</label>
+              {{ form.last_name }}
+              {% if form.last_name.errors %}<div class="text-danger small mt-1">{{ form.last_name.errors.0 }}</div>{% endif %}
+            </div>
+          </div>
+
+          <div class="row g-3 mb-3">
+            <div class="col-md-6">
+              <label class="form-label fw-semibold small" for="id_email">Institutional / Communication Email *</label>
+              {{ form.email }}
+              <div class="form-text small" style="font-size: 0.75rem;">Official email for recruitment notifications and test invites</div>
+              {% if form.email.errors %}<div class="text-danger small mt-1">{{ form.email.errors.0 }}</div>{% endif %}
+            </div>
+            <div class="col-md-6">
+              <label class="form-label fw-semibold small" for="id_phone">Contact Phone Number</label>
+              {{ form.phone }}
+              <div class="form-text small" style="font-size: 0.75rem;">Include country code (e.g. +91 98765 43210)</div>
+              {% if form.phone.errors %}<div class="text-danger small mt-1">{{ form.phone.errors.0 }}</div>{% endif %}
+            </div>
+          </div>
+
+          <div class="p-3 bg-light rounded border">
+            <div class="d-flex align-items-center gap-2">
+              <i class="bi bi-bank2 text-secondary fs-4"></i>
+              <div>
+                <div class="small fw-bold text-dark">Affiliated Academic Institution:</div>
+                <div class="small text-muted">{{ student.institution.name|default:"College / University Not Assigned" }} (Code: {{ student.institution.code|default:"N/A" }})</div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- SECTION 2: Academic Program & Coordinates -->
+        <div class="saas-card p-4 mb-4 border">
+          <div class="d-flex justify-content-between align-items-center mb-3 pb-2 border-bottom">
+            <h5 class="fw-bold mb-0 text-dark">
+              <i class="bi bi-mortarboard text-teal me-2" style="color: var(--color-teal-accent);"></i> 2. Academic Program & Coordinates
+            </h5>
+            <span class="badge bg-light text-muted border small">Section 2 of 5</span>
+          </div>
+
+          <div class="row g-3 mb-3">
+            <div class="col-md-6">
+              <label class="form-label fw-semibold small" for="id_degree">Degree Program *</label>
+              {{ form.degree }}
+              {% if form.degree.errors %}<div class="text-danger small mt-1">{{ form.degree.errors.0 }}</div>{% endif %}
+            </div>
+            <div class="col-md-6">
+              <label class="form-label fw-semibold small" for="id_branch">Engineering / Academic Branch *</label>
+              {{ form.branch }}
+              {% if form.branch.errors %}<div class="text-danger small mt-1">{{ form.branch.errors.0 }}</div>{% endif %}
+            </div>
+          </div>
+
+          <div class="row g-3 mb-3">
+            <div class="col-md-4">
+              <label class="form-label fw-semibold small" for="id_current_year">Current Year</label>
+              {{ form.current_year }}
+              {% if form.current_year.errors %}<div class="text-danger small mt-1">{{ form.current_year.errors.0 }}</div>{% endif %}
+            </div>
+            <div class="col-md-4">
+              <label class="form-label fw-semibold small" for="id_cgpa">Cumulative CGPA (Scale of 10) *</label>
+              {{ form.cgpa }}
+              {% if form.cgpa.errors %}<div class="text-danger small mt-1">{{ form.cgpa.errors.0 }}</div>{% endif %}
+            </div>
+            <div class="col-md-4">
+              <label class="form-label fw-semibold small" for="id_graduation_year">Graduation Year *</label>
+              {{ form.graduation_year }}
+              {% if form.graduation_year.errors %}<div class="text-danger small mt-1">{{ form.graduation_year.errors.0 }}</div>{% endif %}
+            </div>
+          </div>
+
+          <div>
+            <label class="form-label fw-semibold small" for="id_roll_number">College Roll Number / University Student ID</label>
+            {{ form.roll_number }}
+            <div class="form-text small" style="font-size: 0.75rem;">Official roll identifier used for campus recruitment verification</div>
+            {% if form.roll_number.errors %}<div class="text-danger small mt-1">{{ form.roll_number.errors.0 }}</div>{% endif %}
+          </div>
+        </div>
+
+        <!-- SECTION 3: Official Resume Document (Upload & Secure Delivery) -->
+        <div class="saas-card p-4 mb-4 border">
+          <div class="d-flex justify-content-between align-items-center mb-3 pb-2 border-bottom">
+            <div>
+              <h5 class="fw-bold mb-0 text-dark">
+                <i class="bi bi-file-earmark-pdf text-danger me-2"></i> 3. Official Placement Resume
+              </h5>
+              <div class="small text-muted">Uploaded resume document for verified recruiter evaluations</div>
+            </div>
+            <span class="badge bg-light text-muted border small">Section 3 of 5</span>
+          </div>
+
+          <!-- Existing Resume Status Card -->
+          {% if student.has_resume %}
+            <div class="p-3 bg-light rounded border mb-3">
+              <div class="d-flex flex-wrap justify-content-between align-items-center gap-2">
+                <div class="d-flex align-items-center gap-3">
+                  <div class="p-2 rounded bg-danger bg-opacity-10 text-danger fs-3">
+                    <i class="bi bi-file-earmark-pdf-fill"></i>
+                  </div>
+                  <div>
+                    <div class="fw-bold text-dark">{{ student.resume_filename }}</div>
+                    <div class="small text-muted">
+                      Uploaded on: {{ student.resume_updated_at|date:"d M Y, H:i"|default:"Recently" }} &bull; Private & Secure
+                    </div>
+                  </div>
+                </div>
+                <div class="d-flex gap-2">
+                  <a href="{% url 'accounts:serve_my_resume' %}" class="btn btn-sm btn-outline-teal" target="_blank">
+                    <i class="bi bi-box-arrow-up-right me-1"></i> View / Download
+                  </a>
+                </div>
+              </div>
+            </div>
+          {% else %}
+            <div class="p-3 bg-warning-subtle rounded border border-warning-subtle mb-3 text-warning-emphasis small">
+              <i class="bi bi-exclamation-circle me-1"></i> No resume document currently attached. Upload a PDF or DOCX file to enable recruiters to download your official resume during applications.
+            </div>
+          {% endif %}
+
+          <div class="mb-3">
+            <label class="form-label fw-semibold small" for="id_resume_file">
+              {% if student.has_resume %}Replace Resume Document{% else %}Upload Resume Document{% endif %}
+            </label>
+            {{ form.resume_file }}
+            <div class="form-text small" style="font-size: 0.75rem;">
+              Accepted formats: <strong>PDF (.pdf)</strong> and <strong>Microsoft Word (.docx)</strong>. Maximum file size: <strong>5 MB</strong>.
+            </div>
+            {% if form.resume_file.errors %}<div class="text-danger small mt-1">{{ form.resume_file.errors.0 }}</div>{% endif %}
+          </div>
+
+          <div class="p-2 rounded border bg-white small text-muted d-flex align-items-center gap-2">
+            <i class="bi bi-shield-lock-fill text-success fs-5"></i>
+            <div>
+              <strong>Candidate Privacy Guarantee:</strong> Your resume is stored privately in encrypted storage and is delivered only to authorized recruiters whose opportunities you apply to, or to verified institutional placement officers.
+            </div>
+          </div>
+        </div>
+
+        <!-- SECTION 4: Professional Summary & Career Positioning -->
+        <div class="saas-card p-4 mb-4 border">
+          <div class="d-flex justify-content-between align-items-center mb-3 pb-2 border-bottom">
+            <h5 class="fw-bold mb-0 text-dark">
+              <i class="bi bi-briefcase text-warning me-2"></i> 4. Professional Summary & Career Positioning
+            </h5>
+            <span class="badge bg-light text-muted border small">Section 4 of 5</span>
+          </div>
+
+          <div class="mb-3">
+            <label class="form-label fw-semibold small" for="id_resume_headline">Resume Professional Headline</label>
+            {{ form.resume_headline }}
+            <div class="form-text small" style="font-size: 0.75rem;">e.g. Aspiring Full-Stack Software Engineer &bull; Django & Cloud Architecture Specialist</div>
+            {% if form.resume_headline.errors %}<div class="text-danger small mt-1">{{ form.resume_headline.errors.0 }}</div>{% endif %}
+          </div>
+
+          <div class="mb-3">
+            <label class="form-label fw-semibold small" for="id_bio">Professional Biography</label>
+            {{ form.bio }}
+            <div class="form-text small" style="font-size: 0.75rem;">A concise narrative of your engineering interests, key competencies, and career objectives</div>
+            {% if form.bio.errors %}<div class="text-danger small mt-1">{{ form.bio.errors.0 }}</div>{% endif %}
+          </div>
+
+          <div>
+            <label class="form-label fw-semibold small" for="id_resume_summary">Detailed Resume Executive Summary</label>
+            {{ form.resume_summary }}
+            <div class="form-text small" style="font-size: 0.75rem;">In-depth technical profile summary presented to corporate recruiters screening applications</div>
+            {% if form.resume_summary.errors %}<div class="text-danger small mt-1">{{ form.resume_summary.errors.0 }}</div>{% endif %}
+          </div>
+        </div>
+
+        <!-- SECTION 5: External Portfolios & Placement Status -->
+        <div class="saas-card p-4 mb-4 border">
+          <div class="d-flex justify-content-between align-items-center mb-3 pb-2 border-bottom">
+            <h5 class="fw-bold mb-0 text-dark">
+              <i class="bi bi-link-45deg text-info me-2"></i> 5. External Portfolios & Placement Status
+            </h5>
+            <span class="badge bg-light text-muted border small">Section 5 of 5</span>
+          </div>
+
+          <div class="row g-3 mb-3">
+            <div class="col-md-6">
+              <label class="form-label fw-semibold small" for="id_linkedin_url"><i class="bi bi-linkedin text-primary me-1"></i> LinkedIn Profile URL</label>
+              {{ form.linkedin_url }}
+              {% if form.linkedin_url.errors %}<div class="text-danger small mt-1">{{ form.linkedin_url.errors.0 }}</div>{% endif %}
+            </div>
+            <div class="col-md-6">
+              <label class="form-label fw-semibold small" for="id_github_url"><i class="bi bi-github text-dark me-1"></i> GitHub Profile URL</label>
+              {{ form.github_url }}
+              {% if form.github_url.errors %}<div class="text-danger small mt-1">{{ form.github_url.errors.0 }}</div>{% endif %}
+            </div>
+          </div>
+
+          <div class="mb-3">
+            <label class="form-label fw-semibold small" for="id_portfolio_website"><i class="bi bi-globe text-success me-1"></i> Personal Portfolio Website</label>
+            {{ form.portfolio_website }}
+            {% if form.portfolio_website.errors %}<div class="text-danger small mt-1">{{ form.portfolio_website.errors.0 }}</div>{% endif %}
+          </div>
+
+          <div class="form-check p-3 bg-light rounded border">
+            {{ form.is_placed }}
+            <label class="form-check-label fw-semibold text-dark ms-2" for="id_is_placed">
+              Mark as Placed (Offer Extended & Accepted)
+            </label>
+            <div class="form-text small text-muted ps-4" style="font-size: 0.75rem;">
+              Check this box if you have officially accepted a graduate placement or full-time offer. This updates your institutional placement status.
+            </div>
+          </div>
+        </div>
+
+        <!-- SECTION 6: Public Portfolio Consent & Privacy Preferences -->
+        <div class="saas-card p-4 mb-4 border">
+          <div class="d-flex justify-content-between align-items-center mb-3 pb-2 border-bottom">
+            <div>
+              <h5 class="fw-bold mb-0 text-dark">
+                <i class="bi bi-shield-check text-success me-2"></i> 6. Public Portfolio Consent & Privacy Preferences
+              </h5>
+              <div class="small text-muted">Control external visibility of your qualifications and digital portfolio</div>
+            </div>
+            <span class="badge bg-light text-muted border small">Section 6 of 6</span>
+          </div>
+
+          <div class="p-3 bg-light rounded border mb-3">
+            <div class="form-check form-switch mb-1">
+              {{ form.is_portfolio_public }}
+              <label class="form-check-label fw-bold text-dark ms-2" for="id_is_portfolio_public">
+                Enable Public Digital Portfolio (Consent to Public Visibility)
+              </label>
+            </div>
+            <div class="small text-muted ps-4">
+              When disabled (default), your portfolio page is completely private. When enabled, your verified competencies, project showcases, and certifications can be viewed via your unique portfolio link.
+            </div>
+          </div>
+
+          <div class="p-3 bg-light rounded border mb-3">
+            <div class="form-check form-switch mb-1">
+              {{ form.show_academic_scores }}
+              <label class="form-check-label fw-bold text-dark ms-2" for="id_show_academic_scores">
+                Display Academic CGPA & Roll Number on Public Portfolio
+              </label>
+            </div>
+            <div class="small text-muted ps-4">
+              When disabled (default), your CGPA and college roll number remain private and are never rendered on public links.
+            </div>
+          </div>
+
+          <div class="p-3 bg-light rounded border">
+            <div class="form-check form-switch mb-1">
+              {{ form.show_external_links }}
+              <label class="form-check-label fw-bold text-dark ms-2" for="id_show_external_links">
+                Display GitHub, LinkedIn, and Website Links on Public Portfolio
+              </label>
+            </div>
+            <div class="small text-muted ps-4">
+              When disabled (default), external profile hyperlinks remain hidden from public visitors.
+            </div>
+          </div>
+        </div>
+
+        <!-- Sticky / Clear Submit Action -->
+        <div class="saas-card p-3 border d-flex flex-wrap justify-content-between align-items-center gap-2 mb-4 bg-white shadow-xs">
+          <div class="small text-muted">
+            <i class="bi bi-info-circle me-1"></i> All profile updates are audited and synced with the deterministic skill matching engine.
+          </div>
+          <div class="d-flex gap-2">
+            <a href="{% url 'accounts:student_dashboard' %}" class="btn btn-outline-secondary">Cancel</a>
+            <button type="submit" class="btn btn-teal px-4">
+              <i class="bi bi-check-lg me-1"></i> Save Profile & Resume
+            </button>
+          </div>
+        </div>
+
+      </form>
+
+      <!-- Separate Delete Resume Form (If Resume Exists) -->
+      {% if student.has_resume %}
+        <div class="saas-card p-3 border mb-4 bg-light">
+          <div class="d-flex justify-content-between align-items-center">
+            <div>
+              <div class="fw-semibold text-danger small">Danger Zone: Remove Resume Document</div>
+              <div class="text-muted" style="font-size: 0.75rem;">Permanently remove your uploaded resume file from the platform storage</div>
+            </div>
+            <form method="post" action="{% url 'accounts:delete_student_resume' %}" onsubmit="return confirm('Are you sure you want to remove your resume file? This cannot be undone.');">
+              {% csrf_token %}
+              <button type="submit" class="btn btn-outline-danger btn-sm">
+                <i class="bi bi-trash me-1"></i> Remove Resume
+              </button>
+            </form>
+          </div>
+        </div>
+      {% endif %}
+
+    </div>
+
+    <!-- ====================================================================
+         RIGHT COLUMN: PROJECTS, SKILLS & CREDENTIALS OVERVIEW
+         ==================================================================== -->
+    <div class="col-lg-4">
+
+      <!-- Add Project Card -->
+      <div class="saas-card p-4 mb-4 border">
+        <h5 class="fw-bold mb-3 border-bottom pb-2">
+          <i class="bi bi-folder-plus text-primary me-2"></i> Add Capstone Project
+        </h5>
+        
+        <form method="post" action="{% url 'accounts:add_student_project' %}">
+          {% csrf_token %}
+          <div class="mb-3">
+            <label class="form-label fw-semibold small">Project Title *</label>
+            {{ project_form.title }}
+          </div>
+          <div class="mb-3">
+            <label class="form-label fw-semibold small">Brief Description *</label>
+            {{ project_form.description }}
+          </div>
+          <div class="mb-3">
+            <label class="form-label fw-semibold small">Technologies Used *</label>
+            {{ project_form.tech_stack }}
+          </div>
+          <div class="row g-2 mb-3">
+            <div class="col-6">
+              <label class="form-label fw-semibold small">GitHub Repo URL</label>
+              {{ project_form.github_url }}
+            </div>
+            <div class="col-6">
+              <label class="form-label fw-semibold small">Live Demo URL</label>
+              {{ project_form.live_demo_url }}
+            </div>
+          </div>
+          <div class="form-check mb-3">
+            {{ project_form.featured }}
+            <label class="form-check-label small fw-semibold text-dark">
+              Feature on Public Portfolio
+            </label>
+          </div>
+          <button type="submit" class="btn btn-outline-teal btn-sm w-100">
+            <i class="bi bi-plus-lg me-1"></i> Add Project to Portfolio
+          </button>
+        </form>
+      </div>
+
+      <!-- Current Projects List -->
+      <div class="saas-card p-4 mb-4 border">
+        <div class="d-flex justify-content-between align-items-center mb-3 pb-2 border-bottom">
+          <h6 class="fw-bold mb-0 text-dark">
+            <i class="bi bi-code-square text-dark me-1"></i> Portfolio Projects ({{ projects.count }})
+          </h6>
+        </div>
+
+        <div class="mb-3">
+          {% for proj in projects %}
+            <div class="p-3 bg-light rounded border mb-2">
+              <div class="d-flex justify-content-between align-items-start">
+                <div class="fw-bold text-dark">{{ proj.title }}</div>
+                <a href="{% url 'accounts:delete_student_project' pk=proj.id %}" class="text-danger small" title="Delete Project" onclick="return confirm('Remove project {{ proj.title }}?');">
+                  <i class="bi bi-trash"></i>
+                </a>
+              </div>
+              <p class="small text-muted mb-1">{{ proj.description|truncatewords:15 }}</p>
+              <div class="small fw-semibold text-teal mb-2" style="color: var(--color-teal-accent);">
+                {{ proj.tech_stack }}
+              </div>
+              <div class="d-flex gap-2">
+                {% if proj.github_url %}
+                  <a href="{{ proj.github_url }}" target="_blank" class="badge bg-dark text-white text-decoration-none">
+                    <i class="bi bi-github me-1"></i> Code
+                  </a>
+                {% endif %}
+                {% if proj.live_demo_url %}
+                  <a href="{{ proj.live_demo_url }}" target="_blank" class="badge bg-primary text-white text-decoration-none">
+                    <i class="bi bi-box-arrow-up-right me-1"></i> Demo
+                  </a>
+                {% endif %}
+                {% if proj.featured %}
+                  <span class="badge bg-warning text-dark"><i class="bi bi-star-fill me-1"></i> Featured</span>
+                {% endif %}
+              </div>
+            </div>
+          {% empty %}
+            <div class="p-3 text-center text-muted bg-light rounded small">
+              No projects added yet. Showcase capstone or GitHub projects to boost your recruiter match score.
+            </div>
+          {% endfor %}
+        </div>
+      </div>
+
+      <!-- Verified Competencies Summary -->
+      <div class="saas-card p-4 mb-4 border">
+        <div class="d-flex justify-content-between align-items-center mb-3 pb-2 border-bottom">
+          <h6 class="fw-bold mb-0 text-dark">
+            <i class="bi bi-diagram-3 text-teal me-1"></i> Mapped Skills ({{ student_skills.count }})
+          </h6>
+          <a href="{% url 'skills:assessment_list' %}" class="btn btn-xs btn-outline-teal btn-sm">
+            Assess
+          </a>
+        </div>
+        
+        <div class="mb-3">
+          {% for ss in student_skills %}
+            <div class="d-flex justify-content-between align-items-center mb-2 pb-2 border-bottom">
+              <div>
+                <span class="fw-semibold text-dark small">{{ ss.skill.name }}</span>
+                {% if ss.verified_by_institution %}
+                  <i class="bi bi-patch-check-fill text-success ms-1" title="Institution Verified"></i>
+                {% endif %}
+              </div>
+              <span class="badge bg-light text-dark border small">Level {{ ss.proficiency_level }}/4</span>
+            </div>
+          {% empty %}
+            <div class="p-3 text-center text-muted bg-light rounded small">
+              No skills mapped yet. Declare competencies on your workspace dashboard.
+            </div>
+          {% endfor %}
+        </div>
+
+        <a href="{% url 'accounts:student_dashboard' %}" class="btn btn-sm btn-outline-secondary w-100">
+          <i class="bi bi-plus-circle me-1"></i> Add Skills in Dashboard
+        </a>
+      </div>
+
+      <!-- Verified Credentials Summary -->
+      <div class="saas-card p-4 border">
+        <div class="d-flex justify-content-between align-items-center mb-3 pb-2 border-bottom">
+          <h6 class="fw-bold mb-0 text-dark">
+            <i class="bi bi-award text-warning me-1"></i> Verified Credentials ({{ verified_credentials.count }})
+          </h6>
+          <a href="{% url 'credentials:submit_credential' %}" class="btn btn-xs btn-outline-warning btn-sm">
+            Submit
+          </a>
+        </div>
+
+        <div class="mb-3">
+          {% for cred in verified_credentials %}
+            <div class="p-2 mb-2 bg-light rounded border">
+              <div class="fw-semibold text-dark small">{{ cred.title }}</div>
+              <div class="small text-muted" style="font-size: 0.72rem;">{{ cred.issuing_organization }} &bull; {{ cred.issue_date|date:"M Y" }}</div>
+            </div>
+          {% empty %}
+            <div class="p-3 text-center text-muted bg-light rounded small">
+              No verified credentials published yet.
+            </div>
+          {% endfor %}
+        </div>
+
+        <a href="{% url 'credentials:my_credentials' %}" class="btn btn-sm btn-outline-secondary w-100">
+          <i class="bi bi-eye me-1"></i> View Credential Ledger
+        </a>
+      </div>
+
+    </div>
+
+  </div>
+</div>
+{% endblock %}

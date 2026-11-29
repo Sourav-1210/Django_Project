@@ -1,0 +1,55 @@
+{% extends 'base.html' %}
+
+{% block title %}Submit Weekly Progress Log{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+  <div class="row justify-content-center">
+    <div class="col-lg-8">
+      <div class="saas-card p-4 p-md-5">
+        <div class="mb-4 border-bottom pb-3">
+          <span class="badge bg-teal" style="background-color: var(--accent-teal);">Internship Logbook</span>
+          <h3 class="fw-bold mb-1">Submit Weekly Progress Record</h3>
+          <p class="text-muted small mb-0">{{ application.opportunity.title }} @ {{ application.opportunity.company.name }}</p>
+        </div>
+
+        <form method="post">
+          {% csrf_token %}
+          <div class="row g-3 mb-3">
+            <div class="col-md-4">
+              <label class="form-label fw-semibold">Week Number *</label>
+              {{ form.week_number }}
+            </div>
+            <div class="col-md-8">
+              <label class="form-label fw-semibold">Milestone / Sprint Title *</label>
+              {{ form.title }}
+            </div>
+          </div>
+
+          <div class="mb-3">
+            <label class="form-label fw-semibold">Work & Deliverables Completed *</label>
+            {{ form.work_completed }}
+          </div>
+
+          <div class="mb-3">
+            <label class="form-label fw-semibold">Competencies & Skills Applied *</label>
+            {{ form.skills_applied }}
+          </div>
+
+          <div class="mb-4">
+            <label class="form-label fw-semibold">Challenges Encountered & Solutions</label>
+            {{ form.challenges_and_solutions }}
+          </div>
+
+          <div class="d-flex justify-content-between align-items-center">
+            <a href="{% url 'applications:student_applications' %}" class="btn btn-outline-secondary">Cancel</a>
+            <button type="submit" class="btn btn-teal">
+              <i class="bi bi-check-circle me-1"></i> Submit Weekly Log
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

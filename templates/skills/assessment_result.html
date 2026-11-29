@@ -1,0 +1,129 @@
+{% extends 'base.html' %}
+
+{% block title %}Assessment Result | {{ assessment.title }}{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+  <div class="row justify-content-center">
+    <div class="col-lg-9">
+      <!-- Scorecard Header Card -->
+      <div class="aic-faculty-banner text-center mb-4">
+        <div class="mb-3">
+          {% if attempt.passed %}
+            <div class="rounded-circle bg-success bg-opacity-25 text-success p-3 d-inline-flex fs-1 border border-success">
+              <i class="bi bi-patch-check-fill"></i>
+            </div>
+            <h2 class="fw-bold mt-3 mb-1 text-white">Assessment Passed!</h2>
+            <p class="text-light opacity-90">Congratulations, you have validated your competency in {{ assessment.skill.name }}.</p>
+          {% else %}
+            <div class="rounded-circle bg-warning bg-opacity-25 text-warning p-3 d-inline-flex fs-1 border border-warning">
+              <i class="bi bi-arrow-repeat"></i>
+            </div>
+            <h2 class="fw-bold mt-3 mb-1 text-white">Assessment Completed</h2>
+            <p class="text-light opacity-90">Review the feedback below and utilize recommended resources to strengthen proficiency.</p>
+          {% endif %}
+        </div>
+
+        <div class="display-3 fw-bold mb-3 text-teal" style="color: #5eead4;">
+          {{ attempt.score_percentage|floatformat:1 }}%
+        </div>
+
+        <div class="d-flex flex-wrap justify-content-center gap-3">
+          <div class="p-2 px-4 rounded bg-white bg-opacity-10 border border-white border-opacity-25 text-center">
+            <span class="small text-light opacity-75 d-block">Correct Answers</span>
+            <span class="fw-bold fs-5">{{ attempt.total_correct }} / {{ attempt.total_questions }}</span>
+          </div>
+          <div class="p-2 px-4 rounded bg-white bg-opacity-10 border border-white border-opacity-25 text-center">
+            <span class="small text-light opacity-75 d-block">Assigned Competency</span>
+            <span class="fw-bold fs-5">Level {{ attempt.assigned_proficiency }}/4</span>
+          </div>
+          <div class="p-2 px-4 rounded bg-white bg-opacity-10 border border-white border-opacity-25 text-center">
+            <span class="small text-light opacity-75 d-block">Passing Benchmark</span>
+            <span class="fw-bold fs-5">{{ assessment.pass_percentage }}%</span>
+          </div>
+        </div>
+
+        <div class="d-flex justify-content-center gap-3 mt-4">
+          <a href="{% url 'skills:skill_gap_analysis' %}" class="btn btn-teal">
+            <i class="bi bi-compass me-1"></i> View Updated Skill Gap
+          </a>
+          <a href="{% url 'opportunities:opportunity_list' %}?sort=match" class="btn btn-outline-light">
+            <i class="bi bi-briefcase me-1"></i> See Ranked Opportunities
+          </a>
+        </div>
+      </div>
+
+      <!-- Question-by-Question Review -->
+      <div class="saas-card p-4 mb-4">
+        <h4 class="fw-bold mb-3 border-bottom pb-2"><i class="bi bi-list-check text-primary me-2"></i> Question Review & Explanations</h4>
+
+        <div class="accordion" id="questionsAccordion">
+          {% for q in questions %}
+            <div class="accordion-item mb-2 border rounded">
+              <h2 class="accordion-header" id="heading_{{ q.id }}">
+                <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#collapse_{{ q.id }}">
+                  <span class="me-3 fw-bold">Q{{ forloop.counter }}.</span>
+                  <span class="text-truncate">{{ q.question_text|truncatewords:12 }}</span>
+                </button>
+              </h2>
+              <div id="collapse_{{ q.id }}" class="accordion-collapse collapse" data-bs-parent="#questionsAccordion">
+                <div class="accordion-body bg-light">
+                  <p class="fw-bold mb-3">{{ q.question_text }}</p>
+
+                  <div class="row g-2 mb-3 small">
+                    <div class="col-md-6">
+                      <div class="p-2 rounded border bg-white"><strong>A:</strong> {{ q.option_a }}</div>
+                    </div>
+                    <div class="col-md-6">
+                      <div class="p-2 rounded border bg-white"><strong>B:</strong> {{ q.option_b }}</div>
+                    </div>
+                    <div class="col-md-6">
+                      <div class="p-2 rounded border bg-white"><strong>C:</strong> {{ q.option_c }}</div>
+                    </div>
+                    <div class="col-md-6">
+                      <div class="p-2 rounded border bg-white"><strong>D:</strong> {{ q.option_d }}</div>
+                    </div>
+                  </div>
+
+                  <div class="p-3 bg-white rounded border-start border-4 border-success">
+                    <div class="fw-bold text-success mb-1">
+                      <i class="bi bi-check-circle-fill me-1"></i> Correct Option: {{ q.correct_option }}
+                    </div>
+                    <div class="small text-muted">{{ q.explanation }}</div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          {% endfor %}
+        </div>
+      </div>
+
+      <!-- Curated Learning Resources for this skill -->
+      {% if learning_resources %}
+        <div class="saas-card p-4">
+          <h5 class="fw-bold mb-3 border-bottom pb-2"><i class="bi bi-journal-code text-teal me-2" style="color: var(--accent-teal);"></i> Recommended Learning to Advance in {{ assessment.skill.name }}</h5>
+          <div class="row g-3">
+            {% for res in learning_resources %}
+              <div class="col-md-6">
+                <div class="p-3 bg-light rounded border h-100 d-flex flex-column">
+                  <div class="d-flex justify-content-between mb-1">
+                    <span class="badge bg-secondary">{{ res.get_resource_type_display }}</span>
+                    <span class="small text-muted">{{ res.estimated_hours }} hrs</span>
+                  </div>
+                  <h6 class="fw-bold mb-1">{{ res.title }}</h6>
+                  <div class="small text-muted mb-2">Provider: <strong>{{ res.provider }}</strong></div>
+                  <div class="mt-auto pt-2 border-top">
+                    <a href="{{ res.url }}" target="_blank" class="btn btn-xs btn-outline-teal btn-sm w-100">
+                      Access Course / Guide <i class="bi bi-box-arrow-up-right ms-1"></i>
+                    </a>
+                  </div>
+                </div>
+              </div>
+            {% endfor %}
+          </div>
+        </div>
+      {% endif %}
+    </div>
+  </div>
+</div>
+{% endblock %}

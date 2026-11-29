@@ -1,0 +1,282 @@
+﻿{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <link rel="icon" type="image/png" href="{% static 'img/nest-logo.png' %}">
+  <title>{% block title %}Nest — Network for Education, Skills & Talent{% endblock %}</title>
+
+  <!-- Google Fonts: Space Grotesk (display) + Inter (body) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <!-- Bootstrap 5 CSS -->
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <!-- Bootstrap Icons -->
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+  <!-- Nest Neubrutalism Design System -->
+  <link href="{% static 'css/nest.css' %}" rel="stylesheet">
+
+  {% block extra_css %}{% endblock %}
+</head>
+<body class="d-flex flex-column min-vh-100">
+
+  <!-- =====================================================================
+       TOP NAVIGATION — Nest Neubrutalism Navbar
+       Single row, no wrapping, thick bottom border
+       ===================================================================== -->
+  <nav class="nest-navbar">
+    <div class="container-fluid">
+
+      <!-- Brand Logo + Wordmark -->
+      <a class="nest-brand" href="{% url 'core:home' %}">
+        <!-- Reference logo image before wordmark -->
+        <img src="{% static 'img/nest-logo.png' %}" alt="Nest Logo" class="nest-logo-img">
+        <div class="nest-brand-text">
+          <span class="nest-brand-name">Nest</span>
+          <span class="nest-brand-tagline">Network for Education, Skills &amp; Talent</span>
+        </div>
+      </a>
+
+      <!-- Mobile toggler -->
+      <button class="nest-toggler ms-auto me-2 d-lg-none" id="nestNavToggler" aria-label="Toggle navigation" type="button">
+        <i class="bi bi-list fs-5"></i>
+      </button>
+
+      <!-- Centre nav links -->
+      <ul class="nest-nav-links d-none d-lg-flex" id="nestNavLinks">
+        <li>
+          <a class="nav-link {% if request.resolver_match.app_name == 'opportunities' and request.resolver_match.url_name != 'post_opportunity' %}active{% endif %}"
+             href="{% url 'opportunities:opportunity_list' %}">
+            Opportunities
+          </a>
+        </li>
+        <li>
+          <a class="nav-link {% if request.resolver_match.app_name == 'skills' and request.resolver_match.url_name == 'skill_list' %}active{% endif %}"
+             href="{% url 'skills:skill_list' %}">
+            Skills
+          </a>
+        </li>
+        <li>
+          <a class="nav-link {% if request.resolver_match.app_name == 'skills' and request.resolver_match.url_name == 'assessment_list' %}active{% endif %}"
+             href="{% url 'skills:assessment_list' %}">
+            Assessments
+          </a>
+        </li>
+        <li>
+          <a class="nav-link {% if request.resolver_match.app_name == 'collaborations' %}active{% endif %}"
+             href="{% url 'collaborations:collaboration_list' %}">
+            Industry&nbsp;Partnerships
+          </a>
+        </li>
+        <li>
+          <a class="nav-link {% if request.resolver_match.url_name == 'about' %}active{% endif %}"
+             href="{% url 'core:about' %}">
+            About
+          </a>
+        </li>
+      </ul>
+
+      <!-- Right-side controls -->
+      <ul class="nest-nav-right d-none d-lg-flex" id="nestNavRight">
+        {% if user.is_authenticated %}
+
+          <!-- Dashboard -->
+          <li>
+            <a class="nest-btn-nav" href="{% url 'core:dashboard' %}">
+              <i class="bi bi-speedometer2"></i> Dashboard
+            </a>
+          </li>
+
+          <!-- Role-specific CTAs -->
+          {% if user.is_student %}
+            <li>
+              <a class="nest-btn-nav" href="{% url 'skills:skill_gap_analysis' %}">
+                <i class="bi bi-compass"></i>&nbsp;Skill&nbsp;Gap
+              </a>
+            </li>
+            <li>
+              <a class="nest-btn-nav" href="{% url 'accounts:public_portfolio' username=user.username %}">
+                <i class="bi bi-person-badge"></i>&nbsp;Portfolio
+              </a>
+            </li>
+
+          {% elif user.is_recruiter %}
+            <li>
+              <a class="nest-btn-nav" href="{% url 'accounts:candidate_discovery' %}">
+                <i class="bi bi-search"></i>&nbsp;Talent&nbsp;Discovery
+              </a>
+            </li>
+            <li>
+              <a class="nest-btn-nav-primary nest-btn-nav" href="{% url 'opportunities:post_opportunity' %}">
+                <i class="bi bi-plus-lg"></i>&nbsp;Post&nbsp;Opportunity
+              </a>
+            </li>
+
+          {% elif user.is_institution or user.is_faculty %}
+            <li>
+              <a class="nest-btn-nav" href="{% url 'analytics:student_directory' %}">
+                <i class="bi bi-people"></i>&nbsp;Students
+              </a>
+            </li>
+            <li style="position:relative;">
+              <a class="nest-btn-nav" href="{% url 'credentials:pending_verifications' %}">
+                <i class="bi bi-shield-check"></i>&nbsp;Verify&nbsp;Credentials
+                {% if pending_verifications_count > 0 %}
+                  <span class="nest-badge-count">{{ pending_verifications_count }}</span>
+                {% endif %}
+              </a>
+            </li>
+          {% endif %}
+
+          <!-- Profile pill + dropdown -->
+          <li class="dropdown" style="position:relative;">
+            <a class="nest-profile-pill dropdown-toggle"
+               href="#" id="nestUserMenu"
+               data-bs-toggle="dropdown"
+               aria-expanded="false">
+              <div class="avatar-circle">
+                {{ user.first_name|default:user.username|first|upper }}
+              </div>
+              <span class="role-badge">{{ user.get_role_display }}</span>
+              <span style="font-size:0.8rem; font-weight:700; white-space:nowrap;">
+                {{ user.first_name|default:user.username }}
+              </span>
+            </a>
+            <ul class="dropdown-menu nest-dropdown-menu dropdown-menu-end" aria-labelledby="nestUserMenu">
+              <li><h6 class="dropdown-header">{{ user.email }}</h6></li>
+              <li>
+                <a class="dropdown-item" href="{% url 'accounts:profile_edit' %}">
+                  <i class="bi bi-gear"></i> Edit Profile
+                </a>
+              </li>
+              {% if user.is_institution %}
+                <li><a class="dropdown-item" href="{% url 'analytics:institution_dashboard' %}"><i class="bi bi-mortarboard"></i> Placement Workspace</a></li>
+                <li><a class="dropdown-item" href="{% url 'analytics:student_directory' %}"><i class="bi bi-people"></i> Student Directory</a></li>
+                <li><a class="dropdown-item" href="{% url 'analytics:placement_drives' %}"><i class="bi bi-briefcase"></i> Placement Drives</a></li>
+              {% endif %}
+              {% if user.is_recruiter %}
+                <li><a class="dropdown-item" href="{% url 'accounts:recruiter_dashboard' %}"><i class="bi bi-grid-1x2"></i> Recruiter Workspace</a></li>
+                <li><a class="dropdown-item" href="{% url 'applications:recruiter_pipeline' %}"><i class="bi bi-kanban"></i> Candidate Pipeline</a></li>
+              {% endif %}
+              {% if user.is_student %}
+                <li><a class="dropdown-item" href="{% url 'applications:student_applications' %}"><i class="bi bi-file-earmark-text"></i> My Applications</a></li>
+                <li><a class="dropdown-item" href="{% url 'credentials:my_credentials' %}"><i class="bi bi-award"></i> My Credentials</a></li>
+              {% endif %}
+              <li><hr class="dropdown-divider"></li>
+              <li>
+                <a class="dropdown-item text-danger" href="{% url 'accounts:logout' %}">
+                  <i class="bi bi-box-arrow-right"></i> Sign Out
+                </a>
+              </li>
+            </ul>
+          </li>
+
+        {% else %}
+          <!-- Guest -->
+          <li>
+            <a class="nest-btn-nav" href="{% url 'accounts:login' %}">Sign In</a>
+          </li>
+          <li>
+            <a class="nest-btn-nav-primary nest-btn-nav" href="{% url 'accounts:register_select' %}">
+              <i class="bi bi-person-plus"></i>&nbsp;Register
+            </a>
+          </li>
+        {% endif %}
+      </ul>
+
+    </div>
+  </nav>
+
+  <!-- Flash Messages -->
+  {% if messages %}
+    <div class="container my-3">
+      {% for message in messages %}
+        <div class="alert alert-{{ message.tags|default:'info' }} alert-dismissible fade show d-flex align-items-center gap-2" role="alert">
+          {% if message.tags == 'success' %}<i class="bi bi-check-circle-fill text-success fs-5"></i>
+          {% elif message.tags == 'error' or message.tags == 'danger' %}<i class="bi bi-exclamation-octagon-fill text-danger fs-5"></i>
+          {% elif message.tags == 'warning' %}<i class="bi bi-exclamation-triangle-fill text-warning fs-5"></i>
+          {% else %}<i class="bi bi-info-circle-fill text-primary fs-5"></i>{% endif %}
+          <span>{{ message }}</span>
+          <button type="button" class="btn-close ms-auto" data-bs-dismiss="alert" aria-label="Close"></button>
+        </div>
+      {% endfor %}
+    </div>
+  {% endif %}
+
+  <!-- Main Content -->
+  <main class="main-content flex-grow-1">
+    {% block content %}{% endblock %}
+  </main>
+
+  <!-- =====================================================================
+       FOOTER — Nest Neubrutalism Dark Footer
+       ===================================================================== -->
+  <footer class="nest-footer">
+    <div class="container">
+      <div class="row g-4">
+
+        <!-- Left: Nest branding -->
+        <div class="col-md-6">
+          <div class="nest-footer-brand-name">Nest<span class="accent-dot">.</span></div>
+          <div class="nest-footer-tagline">Network for Education, Skills &amp; Talent</div>
+          <p class="nest-footer-desc">
+            Unified portal for academia–industry collaboration, skill mapping,
+            internships, and campus placement.
+          </p>
+        </div>
+
+        <!-- Right: Quick links with arrow decorators -->
+        <div class="col-md-6 d-flex justify-content-md-end">
+          <div class="nest-footer-links">
+            <a href="{% url 'opportunities:opportunity_list' %}">Opportunities</a>
+            <a href="{% url 'skills:skill_list' %}">Skills</a>
+            <a href="{% url 'skills:assessment_list' %}">Assessments</a>
+            <a href="{% url 'collaborations:collaboration_list' %}">Partnerships</a>
+            <a href="{% url 'core:about' %}">About</a>
+          </div>
+        </div>
+
+      </div>
+
+      <div class="nest-footer-divider"></div>
+
+      <div class="nest-footer-bottom">
+        <div>&copy; 2026 Nest &mdash; Network for Education, Skills &amp; Talent.</div>
+        <div>
+          Trustworthy infrastructure for university–industry workflows
+          <span class="nest-footer-star">✦</span>
+        </div>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Bootstrap 5 JS Bundle -->
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+  <!-- Chart.js -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.2/dist/chart.umd.min.js"></script>
+
+  <script>
+    // Mobile nav toggle
+    (function () {
+      const toggler = document.getElementById('nestNavToggler');
+      const links   = document.getElementById('nestNavLinks');
+      const right   = document.getElementById('nestNavRight');
+      if (toggler) {
+        toggler.addEventListener('click', function () {
+          [links, right].forEach(el => {
+            if (!el) return;
+            el.classList.toggle('d-none');
+            el.classList.toggle('d-flex');
+            el.classList.toggle('flex-column');
+            el.classList.toggle('w-100');
+          });
+        });
+      }
+    })();
+  </script>
+
+  {% block extra_js %}{% endblock %}
+</body>
+</html>

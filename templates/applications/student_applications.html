@@ -1,0 +1,83 @@
+{% extends 'base.html' %}
+
+{% block title %}My Applications | Student Portal{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+  <div class="d-flex flex-wrap justify-content-between align-items-center mb-4">
+    <div>
+      <h2 class="fw-bold mb-1">My Submitted Applications</h2>
+      <p class="text-muted small mb-0">Track application statuses, recruiter feedback, and internship logbooks</p>
+    </div>
+    <a href="{% url 'opportunities:opportunity_list' %}" class="btn btn-teal">
+      <i class="bi bi-search me-1"></i> Explore More Roles
+    </a>
+  </div>
+
+  <div class="saas-card p-4">
+    <div class="table-responsive">
+      <table class="table table-hover align-middle mb-0">
+        <thead class="table-light small">
+          <tr>
+            <th>Role & Company</th>
+            <th>Type</th>
+            <th>Match Score</th>
+            <th>Status</th>
+            <th>Applied Date</th>
+            <th>Recruiter Notes / Schedule</th>
+            <th class="text-end">Internship Log</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for app in applications %}
+            <tr>
+              <td>
+                <a href="{% url 'opportunities:opportunity_detail' pk=app.opportunity.id %}" class="fw-bold text-dark text-decoration-none">
+                  {{ app.opportunity.title }}
+                </a>
+                <div class="small text-muted">{{ app.opportunity.company.name }} &bull; {{ app.opportunity.location }}</div>
+              </td>
+              <td><span class="badge {{ app.opportunity.get_badge_type_class }}">{{ app.opportunity.get_opportunity_type_display }}</span></td>
+              <td>
+                <span class="match-score-badge {% if app.compatibility_score >= 75 %}match-high{% elif app.compatibility_score >= 50 %}match-medium{% else %}match-low{% endif %}">
+                  {{ app.compatibility_score }}% Match
+                </span>
+              </td>
+              <td>
+                <span class="badge {{ app.get_status_badge_class }}">{{ app.get_status_display }}</span>
+              </td>
+              <td class="small">{{ app.applied_at|date:"d M Y" }}</td>
+              <td class="small">
+                {% if app.interview_details %}
+                  <div class="p-2 rounded bg-warning bg-opacity-10 border border-warning small">
+                    <strong><i class="bi bi-calendar-event me-1"></i> Interview:</strong> {{ app.interview_details }}
+                  </div>
+                {% elif app.recruiter_notes %}
+                  <div class="text-muted small"><em>"{{ app.recruiter_notes }}"</em></div>
+                {% else %}
+                  <span class="text-muted">&mdash;</span>
+                {% endif %}
+              </td>
+              <td class="text-end">
+                {% if app.status == 'ACCEPTED' or app.status == 'SHORTLISTED' %}
+                  <a href="{% url 'applications:progress_log_list' application_id=app.id %}" class="btn btn-sm btn-outline-teal">
+                    <i class="bi bi-journal-text me-1"></i> Weekly Logs
+                  </a>
+                {% else %}
+                  <span class="text-muted small">Available upon selection</span>
+                {% endif %}
+              </td>
+            </tr>
+          {% empty %}
+            <tr>
+              <td colspan="7" class="text-center py-4 text-muted">
+                You haven't submitted any applications yet. <a href="{% url 'opportunities:opportunity_list' %}" class="text-teal">Browse available opportunities</a>
+              </td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+{% endblock %}

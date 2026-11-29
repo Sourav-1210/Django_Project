@@ -1,0 +1,168 @@
+{% extends 'base.html' %}
+
+{% block title %}Faculty Dashboard | Prof. {{ faculty.user.last_name|default:faculty.user.username }}{% endblock %}
+
+{% block content %}
+<div class="container-fluid py-4 px-md-5">
+  <!-- Faculty Header -->
+  <div class="aic-faculty-banner mb-4">
+    <div class="row align-items-center g-3">
+      <div class="col-md-8">
+        <div class="d-flex align-items-center gap-3">
+          <div class="rounded-circle bg-warning text-dark p-2 d-flex align-items-center justify-content-center fw-bold fs-3" style="width: 60px; height: 60px; border: 3px solid var(--nb-yellow); color: var(--nb-black) !important;">
+            <i class="bi bi-person-workspace" style="color: var(--nb-black) !important;"></i>
+          </div>
+          <div>
+            <h3 class="fw-bold mb-1 text-white">Prof. {{ faculty.user.get_full_name|default:faculty.user.username }}</h3>
+            <p class="mb-0 text-light opacity-90 small">
+              {{ faculty.designation }} &bull; {{ faculty.department }} &bull; {{ faculty.institution.name|default:"College Faculty" }}
+            </p>
+            <div class="d-flex flex-wrap gap-2 mt-2">
+              <span class="badge bg-light text-dark" style="color: var(--nb-black) !important;">Experience: {{ faculty.experience_years }} Years</span>
+              {% if faculty.specialization %}
+                <span class="badge bg-light text-dark" style="color: var(--nb-black) !important;">Area: {{ faculty.specialization }}</span>
+              {% endif %}
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="col-md-4 text-md-end">
+        <a href="{% url 'collaborations:collaboration_list' %}" class="btn-nest btn-nest-yellow btn-nest-sm" style="color: var(--nb-black) !important;">
+          <i class="bi bi-search me-1" style="color: var(--nb-black) !important;"></i> Browse FDPs & R&amp;D
+        </a>
+      </div>
+    </div>
+  </div>
+
+  <div class="row g-4">
+    <!-- Left Column: Pending Internship Progress Logs & Mentorship -->
+    <div class="col-lg-7">
+      <div class="saas-card p-4 mb-4">
+        <div class="d-flex justify-content-between align-items-center mb-3 pb-2 border-bottom">
+          <div>
+            <h5 class="fw-bold mb-0"><i class="bi bi-journal-check text-primary me-2"></i> Student Internship Mentorship</h5>
+            <small class="text-muted">Review weekly progress logs submitted by students during active internships</small>
+          </div>
+        </div>
+
+        <div class="list-group">
+          {% for log in pending_logs %}
+            <div class="list-group-item p-3 mb-2 border rounded">
+              <div class="d-flex justify-content-between align-items-start mb-2">
+                <div>
+                  <h6 class="fw-bold mb-0 text-dark">{{ log.title }}</h6>
+                  <small class="text-muted">
+                    Student: <strong>{{ log.application.student.full_name }}</strong> &bull; 
+                    Role: {{ log.application.opportunity.title }} @ {{ log.application.opportunity.company.name }}
+                  </small>
+                </div>
+                <span class="badge bg-teal" style="background-color: var(--accent-teal);">Week {{ log.week_number }}</span>
+              </div>
+              <p class="small text-muted mb-2">
+                <strong>Deliverables:</strong> {{ log.work_completed|truncatewords:25 }}
+              </p>
+              <div class="d-flex justify-content-between align-items-center pt-2 border-top">
+                <span class="small text-muted">Submitted: {{ log.submitted_at|date:"d M Y" }}</span>
+                <a href="{% url 'applications:progress_log_list' application_id=log.application.id %}" class="btn btn-sm btn-outline-teal">
+                  <i class="bi bi-chat-left-dots me-1"></i> Provide Mentor Feedback
+                </a>
+              </div>
+            </div>
+          {% empty %}
+            <div class="empty-state-card py-4">
+              <i class="bi bi-check2-circle text-success fs-1"></i>
+              <h6 class="fw-bold mt-2">All internship logs reviewed</h6>
+              <p class="text-muted small mb-0">No student weekly logs currently waiting for review.</p>
+            </div>
+          {% endfor %}
+        </div>
+      </div>
+
+      <!-- My Collaboration Applications -->
+      <div class="saas-card p-4">
+        <div class="d-flex justify-content-between align-items-center mb-3 pb-2 border-bottom">
+          <h5 class="fw-bold mb-0"><i class="bi bi-send text-teal me-2" style="color: var(--accent-teal);"></i> My Collaboration Proposals</h5>
+          <a href="{% url 'collaborations:my_applications' %}" class="btn btn-sm btn-outline-teal">View All</a>
+        </div>
+
+        <div class="table-responsive">
+          <table class="table table-hover align-middle mb-0 small">
+            <thead class="table-light">
+              <tr>
+                <th>Opportunity</th>
+                <th>Type</th>
+                <th>Company</th>
+                <th>Status</th>
+              </tr>
+            </thead>
+            <tbody>
+              {% for app in my_applications %}
+                <tr>
+                  <td>
+                    <a href="{% url 'collaborations:collaboration_detail' pk=app.opportunity.id %}" class="fw-semibold text-dark text-decoration-none">
+                      {{ app.opportunity.title }}
+                    </a>
+                  </td>
+                  <td><span class="badge {{ app.opportunity.get_type_badge_class }}">{{ app.opportunity.get_collaboration_type_display }}</span></td>
+                  <td>{{ app.opportunity.company.name|default:"Industry Partner" }}</td>
+                  <td><span class="badge bg-secondary">{{ app.get_status_display }}</span></td>
+                </tr>
+              {% empty %}
+                <tr>
+                  <td colspan="4" class="text-center py-3 text-muted">
+                    No proposals submitted yet. Browse open industrial R&D or FDPs to collaborate.
+                  </td>
+                </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- Right Column: Open Academic-Industry Opportunities -->
+    <div class="col-lg-5">
+      <div class="saas-card p-4 mb-4">
+        <div class="d-flex justify-content-between align-items-center mb-3 pb-2 border-bottom">
+          <h5 class="fw-bold mb-0"><i class="bi bi-briefcase text-warning me-2"></i> Open Industry Collabs</h5>
+          <a href="{% url 'collaborations:collaboration_list' %}" class="btn btn-sm btn-outline-warning text-dark">See All</a>
+        </div>
+
+        <div class="d-grid gap-3">
+          {% for collab in collaborations %}
+            <div class="p-3 bg-light rounded border">
+              <div class="d-flex justify-content-between mb-1">
+                <span class="badge {{ collab.get_type_badge_class }}">{{ collab.get_collaboration_type_display }}</span>
+                <span class="small text-muted">{{ collab.duration }}</span>
+              </div>
+              <h6 class="fw-bold mb-1">
+                <a href="{% url 'collaborations:collaboration_detail' pk=collab.id %}" class="text-dark text-decoration-none">
+                  {{ collab.title }}
+                </a>
+              </h6>
+              <div class="text-muted small mb-2">{{ collab.company.name|default:"Industry Partner" }} &bull; {{ collab.funding_or_grant|default:"Sponsored" }}</div>
+              <p class="text-muted small mb-2">{{ collab.description|truncatewords:15 }}</p>
+              <a href="{% url 'collaborations:collaboration_detail' pk=collab.id %}" class="btn btn-xs btn-outline-teal btn-sm">
+                Apply Proposal &rarr;
+              </a>
+            </div>
+          {% empty %}
+            <p class="text-muted small">No active collaborations posted.</p>
+          {% endfor %}
+        </div>
+      </div>
+
+      <!-- Credential Verification Shortcut -->
+      <div class="saas-card p-4">
+        <h6 class="fw-bold mb-2"><i class="bi bi-shield-check text-success me-1"></i> Student Credential Verification</h6>
+        <p class="text-muted small mb-3">
+          Review external certificates and credentials submitted by students from your institution.
+        </p>
+        <a href="{% url 'credentials:pending_verifications' %}" class="btn btn-outline-teal btn-sm w-100">
+          Open Verification Queue
+        </a>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

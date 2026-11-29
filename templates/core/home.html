@@ -1,0 +1,309 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Nest — Network for Education, Skills & Talent{% endblock %}
+
+{% block content %}
+
+<!-- =========================================================================
+     HERO SECTION
+     ========================================================================= -->
+<section class="nest-hero">
+  <div class="container">
+    <div class="row align-items-center g-4 g-lg-5">
+
+      <!-- Left: Headline + CTA -->
+      <div class="col-lg-6">
+
+        <div class="nest-section-label mb-3">
+          The modern campus-industry bridge
+        </div>
+
+        <h1 class="nest-hero-heading">
+          Connect
+          <span class="accent-word-blue">academic</span>
+          learning<br>
+          with
+          <span class="accent-word">industry</span>
+          hiring
+        </h1>
+
+        <p class="nest-hero-sub">
+          A unified infrastructure for skill mapping, verified competency assessments,
+          structured internships, and transparent campus recruitment.
+        </p>
+
+        <div class="d-flex flex-wrap align-items-center gap-3">
+          <a href="{% url 'opportunities:opportunity_list' %}"
+             class="btn-nest btn-nest-primary">
+            Explore Opportunities &rarr;
+          </a>
+          <a href="{% url 'skills:skill_list' %}"
+             class="btn-nest btn-nest-secondary">
+            View Skills Taxonomy
+          </a>
+        </div>
+
+        <!-- Doodle stats row under hero CTA -->
+        <div class="d-flex flex-wrap gap-4 mt-4" style="font-family:var(--nb-font-display); font-size:0.78rem; font-weight:700; color:#666;">
+          <span>✦ &nbsp;Skill-verified portfolios</span>
+          <span>✦ &nbsp;Deterministic matching</span>
+          <span>✦ &nbsp;Digitally-signed certs</span>
+        </div>
+      </div>
+
+      <!-- Right: Competency Matching Preview Card -->
+      <div class="col-lg-6">
+        <div class="nest-hero-preview">
+
+          <div class="nest-hero-preview-header">
+            <span class="title">Rule-Based Competency Matching</span>
+            <span class="nest-preview-badge">Deterministic</span>
+          </div>
+
+          <div class="nest-hero-preview-body">
+            <!-- Match bar -->
+            <div class="mb-4">
+              <div class="nest-progress-label">
+                <span>Candidate Proficiency Fit</span>
+                <strong>88% Match</strong>
+              </div>
+              <div class="nest-progress-bar-track">
+                <div class="nest-progress-bar-fill" style="width:88%;"></div>
+              </div>
+            </div>
+
+            <!-- Verified capabilities panel -->
+            <div style="background:var(--nb-bg); border:2px solid var(--nb-black); border-radius:var(--nb-radius); padding:14px; margin-bottom:16px;">
+              <div style="font-family:var(--nb-font-display); font-size:0.75rem; font-weight:700; margin-bottom:8px; text-transform:uppercase; letter-spacing:0.06em;">
+                Verified Capabilities:
+              </div>
+              <div class="nest-skill-tags">
+                <span class="nest-skill-tag">Python Systems</span>
+                <span class="nest-skill-tag">Django REST</span>
+                <span class="nest-skill-tag">Docker / CI/CD</span>
+                <span class="nest-skill-tag">Data Structures</span>
+              </div>
+              <div style="font-size:0.75rem; color:#666; line-height:1.55;">
+                Evaluated deterministically via assessed MCQ benchmarks and institution-verified credentials.
+              </div>
+            </div>
+
+            <!-- Footer row -->
+            <div class="nest-verify-row">
+              <span>
+                <i class="bi bi-shield-check shield-icon"></i>
+                Digitally Signed Certificate
+              </span>
+              <span style="font-size:0.72rem; color:#888;">SHA-256 Validated</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+<!-- =========================================================================
+     LIVE PLATFORM METRICS STRIP
+     ========================================================================= -->
+<section class="nest-stats-strip">
+  <div class="container">
+    <div class="nest-stats-inner">
+
+      <div class="nest-stat-item">
+        <div class="nest-stat-value accent-blue">
+          {{ portal_stats.total_students_count|default:"0" }}
+        </div>
+        <div class="nest-stat-label">Registered Students</div>
+      </div>
+
+      <div class="nest-stat-item">
+        <div class="nest-stat-value accent-orange">
+          {{ portal_stats.total_companies_count|default:"0" }}
+        </div>
+        <div class="nest-stat-label">Corporate Partners</div>
+      </div>
+
+      <div class="nest-stat-item">
+        <div class="nest-stat-value accent-green">
+          {{ portal_stats.total_opportunities_count|default:"0" }}
+        </div>
+        <div class="nest-stat-label">Active Opportunities</div>
+      </div>
+
+      <div class="nest-stat-item">
+        <div class="nest-stat-value accent-yellow">
+          {{ portal_stats.total_verified_credentials_count|default:"0" }}
+        </div>
+        <div class="nest-stat-label">Verified Credentials</div>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+<!-- =========================================================================
+     ROLE WORKSPACES SECTION
+     ========================================================================= -->
+<section class="nest-workspaces-section">
+  <div class="container">
+
+    <div class="mb-2">
+      <div class="nest-section-label">Who is Nest for?</div>
+      <h2 class="nest-section-title">Role Workspaces</h2>
+      <p class="nest-section-sub">
+        Specialized dashboards and workflows for each university and industry stakeholder.
+      </p>
+    </div>
+
+    <div class="nest-role-grid">
+
+      <!-- ── Students ── (Blue) -->
+      <div class="nest-role-card nest-card-blue">
+        <div class="nest-role-card-header">
+          <span class="role-icon">🎓</span>
+          <h3 class="role-title">Students</h3>
+        </div>
+        <div class="nest-role-card-body">
+          Maintain verified skill portfolios, take timed technical assessments,
+          track skill gaps, and apply for campus placements.
+        </div>
+        <div class="nest-role-card-footer">
+          <a href="{% url 'opportunities:opportunity_list' %}" class="btn-role">
+            Explore Roles &nbsp;&rarr;
+          </a>
+        </div>
+      </div>
+
+      <!-- ── Recruiters ── (Yellow) -->
+      <div class="nest-role-card nest-card-yellow">
+        <div class="nest-role-card-header">
+          <span class="role-icon">🏢</span>
+          <h3 class="role-title">Recruiters</h3>
+        </div>
+        <div class="nest-role-card-body">
+          Post weighted skill openings, review candidate compatibility rankings,
+          schedule interviews, and source talent.
+        </div>
+        <div class="nest-role-card-footer">
+          <a href="{% url 'accounts:candidate_discovery' %}" class="btn-role">
+            Source Talent &nbsp;&rarr;
+          </a>
+        </div>
+      </div>
+
+      <!-- ── Placement Cells ── (Amber) -->
+      <div class="nest-role-card nest-card-amber">
+        <div class="nest-role-card-header">
+          <span class="role-icon">🏛️</span>
+          <h3 class="role-title">Placement Cells</h3>
+        </div>
+        <div class="nest-role-card-body">
+          Oversee campus recruitment drives, monitor cohort placement metrics,
+          and digitally sign student achievement credentials.
+        </div>
+        <div class="nest-role-card-footer">
+          <a href="{% url 'analytics:student_directory' %}" class="btn-role">
+            Student Directory &nbsp;&rarr;
+          </a>
+        </div>
+      </div>
+
+      <!-- ── Faculty ── (Orange) -->
+      <div class="nest-role-card nest-card-orange">
+        <div class="nest-role-card-header">
+          <span class="role-icon">👥</span>
+          <h3 class="role-title">Faculty</h3>
+        </div>
+        <div class="nest-role-card-body">
+          Review student internship logbooks, participate in corporate sabbaticals,
+          and engage in joint industry consultancy.
+        </div>
+        <div class="nest-role-card-footer">
+          <a href="{% url 'collaborations:collaboration_list' %}" class="btn-role">
+            Partnerships &nbsp;&rarr;
+          </a>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+<!-- =========================================================================
+     CALL-TO-ACTION — Conditionally show based on auth state
+     (Fix: authenticated users no longer see the guest sign-up prompt)
+     ========================================================================= -->
+<section class="nest-cta-section">
+  <div class="container">
+
+    {% if user.is_authenticated %}
+    <!-- ── Logged-in CTA: role-aware actions ── -->
+    <div class="nest-cta-box nest-cta-box-auth">
+      <div class="row align-items-center g-3">
+        <div class="col-lg-8">
+          <h2 class="nest-cta-title">
+            Ready to connect,&nbsp;{{ user.first_name|default:user.username }}?
+          </h2>
+          <p class="nest-cta-sub">
+            {% if user.is_recruiter %}
+              Post an opportunity, discover verified talent, or review your candidate pipeline.
+            {% elif user.is_student %}
+              Explore live openings, track your skill gaps, or view your verified credentials.
+            {% elif user.is_institution %}
+              Monitor cohort metrics, run placement drives, or verify student credentials.
+            {% elif user.is_faculty %}
+              Browse industry partnerships, review logbooks, or engage in sabbaticals.
+            {% else %}
+              Continue where you left off — your personalised dashboard awaits.
+            {% endif %}
+          </p>
+        </div>
+        <div class="col-lg-4 d-flex flex-wrap gap-3 justify-content-lg-end">
+          <a href="{% url 'core:dashboard' %}" class="btn-nest btn-nest-secondary">
+            <i class="bi bi-speedometer2"></i>&nbsp;Go to Dashboard
+          </a>
+          {% if user.is_recruiter %}
+            <a href="{% url 'opportunities:post_opportunity' %}" class="btn-nest btn-nest-yellow">
+              <i class="bi bi-plus-lg"></i>&nbsp;Post Opportunity
+            </a>
+          {% elif user.is_student %}
+            <a href="{% url 'opportunities:opportunity_list' %}" class="btn-nest btn-nest-yellow">
+              <i class="bi bi-briefcase"></i>&nbsp;Browse Roles
+            </a>
+          {% endif %}
+        </div>
+      </div>
+    </div>
+
+    {% else %}
+    <!-- ── Guest CTA: register / sign in ── -->
+    <div class="nest-cta-box">
+      <div class="row align-items-center g-3">
+        <div class="col-lg-8">
+          <h2 class="nest-cta-title">
+            Ready to streamline campus recruitment?
+          </h2>
+          <p class="nest-cta-sub">
+            Create an account to benchmark competencies, verify student credentials,
+            or post opportunities — all in one bold, unified platform.
+          </p>
+        </div>
+        <div class="col-lg-4 d-flex flex-wrap gap-3 justify-content-lg-end">
+          <a href="{% url 'accounts:register_select' %}" class="btn-nest btn-nest-primary">
+            <i class="bi bi-person-plus"></i>&nbsp;Register Role
+          </a>
+          <a href="{% url 'accounts:login' %}" class="btn-nest btn-nest-secondary">
+            Sign In
+          </a>
+        </div>
+      </div>
+    </div>
+    {% endif %}
+
+  </div>
+</section>
+
+{% endblock %}

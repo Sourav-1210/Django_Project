@@ -1,0 +1,342 @@
+{% extends 'base.html' %}
+
+{% block title %}{{ student.full_name }} | Student Placement Readiness Profile{% endblock %}
+
+{% block content %}
+<div class="dashboard-workspace py-4">
+  <div class="container-fluid px-lg-4 px-xl-5">
+    
+    <!-- Breadcrumb -->
+    <nav aria-label="breadcrumb" class="mb-3">
+      <ol class="breadcrumb small">
+        <li class="breadcrumb-item"><a href="{% url 'core:home' %}" class="text-secondary"><i class="bi bi-house-door me-1"></i>Home</a></li>
+        <li class="breadcrumb-item"><a href="{% url 'analytics:institution_dashboard' %}" class="text-secondary">Institution Workspace</a></li>
+        <li class="breadcrumb-item"><a href="{% url 'analytics:student_directory' %}" class="text-secondary">Student Directory</a></li>
+        <li class="breadcrumb-item active text-dark fw-semibold" aria-current="page">{{ student.full_name }}</li>
+      </ol>
+    </nav>
+
+    <div class="row g-4">
+      
+      <!-- ====================================================================
+           LEFT COLUMN: INSTITUTION SIDEBAR
+           ==================================================================== -->
+      <aside class="col-12 col-md-4 col-lg-3 col-xl-2">
+        {% include 'includes/institution_sidebar.html' %}
+      </aside>
+
+      <!-- ====================================================================
+           RIGHT COLUMN: STUDENT READINESS DETAIL
+           ==================================================================== -->
+      <main class="col-12 col-md-8 col-lg-9 col-xl-10">
+        
+        <!-- Header Banner Card -->
+        <div class="saas-card p-4 mb-4 border">
+          <div class="row align-items-center g-3">
+            <div class="col-md-8">
+              <div class="d-flex align-items-center gap-3">
+                <div class="rounded-circle text-white d-flex align-items-center justify-content-center fw-bold fs-2" style="width: 64px; height: 64px; background-color: var(--accent-teal, #0D9488); flex-shrink: 0;">
+                  {{ student.user.first_name|default:student.user.username|slice:":1"|upper }}
+                </div>
+                <div>
+                  <div class="d-flex align-items-center gap-2 flex-wrap">
+                    <h3 class="fw-bold mb-0 text-dark">{{ student.full_name }}</h3>
+                    {% if student.is_placed %}
+                      <span class="badge bg-success"><i class="bi bi-check-circle-fill me-1"></i> Placed</span>
+                    {% else %}
+                      <span class="badge bg-secondary">Seeking Placement</span>
+                    {% endif %}
+                    {% if student.meets_indicative_benchmark %}
+                      <span class="badge bg-teal-subtle text-teal border border-teal-subtle" style="background-color: #CCFBF1; color: #0F766E;">
+                        <i class="bi bi-award me-1"></i> Meets Benchmark (&ge; {{ benchmark_cgpa }})
+                      </span>
+                    {% endif %}
+                  </div>
+                  <div class="text-muted small mt-1">
+                    {{ student.get_degree_display }} in {{ student.get_branch_display }} &bull; Roll: <strong>{{ student.roll_number|default:"N/A" }}</strong>
+                  </div>
+                  <div class="text-secondary small mt-1">
+                    <i class="bi bi-envelope me-1"></i> {{ student.user.email }}
+                    {% if student.phone_number %}
+                      <span class="ms-3"><i class="bi bi-telephone me-1"></i> {{ student.phone_number }}</span>
+                    {% endif %}
+                    {% if student.city %}
+                      <span class="ms-3"><i class="bi bi-geo-alt me-1"></i> {{ student.city }}{% if student.state %}, {{ student.state }}{% endif %}</span>
+                    {% endif %}
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div class="col-md-4 text-md-end">
+              <div class="d-flex flex-wrap justify-content-md-end gap-2">
+                {% if has_resume and can_download_resume %}
+                  <a href="{% url 'accounts:serve_resume' username=student.user.username %}" target="_blank" class="btn btn-teal btn-sm">
+                    <i class="bi bi-file-earmark-pdf me-1"></i> Download Resume
+                  </a>
+                {% endif %}
+                <a href="{% url 'analytics:student_directory' %}" class="btn btn-outline-secondary btn-sm">
+                  &larr; Back to Directory
+                </a>
+              </div>
+            </div>
+          </div>
+
+          <!-- Profile Completion Bar -->
+          <div class="mt-4 pt-3 border-top">
+            <div class="d-flex justify-content-between align-items-center mb-1">
+              <span class="small fw-semibold text-dark">Profile Completion Readiness</span>
+              <span class="small fw-bold text-teal" style="color: var(--accent-teal, #0D9488);">{{ completion_data.completion_percentage }}% Complete</span>
+            </div>
+            <div class="progress" style="height: 8px;">
+              <div class="progress-bar {% if completion_data.completion_percentage >= 80 %}bg-success{% elif completion_data.completion_percentage >= 50 %}bg-teal{% else %}bg-warning{% endif %}" style="width: {{ completion_data.completion_percentage }}%;"></div>
+            </div>
+            {% if completion_data.missing_items %}
+              <div class="small text-muted mt-2">
+                <i class="bi bi-info-circle me-1 text-warning"></i> Recommended Profile Improvements: 
+                {% for item in completion_data.missing_items %}
+                  <span class="badge bg-light text-secondary border me-1">{{ item }}</span>
+                {% endfor %}
+              </div>
+            {% endif %}
+          </div>
+        </div>
+
+        <!-- Academic Information Row -->
+        <div class="row g-4 mb-4">
+          <div class="col-12 col-lg-6">
+            <div class="saas-card p-4 h-100 border">
+              <h5 class="fw-bold mb-3 text-dark pb-2 border-bottom">
+                <i class="bi bi-book-fill text-primary me-2"></i> Academic Performance
+              </h5>
+              <div class="row g-3">
+                <div class="col-6">
+                  <div class="text-muted small">Current CGPA</div>
+                  <div class="fs-4 fw-bold text-dark">{{ student.cgpa|default:"--" }} <small class="text-muted fs-6">/ 10.0</small></div>
+                </div>
+                <div class="col-6">
+                  <div class="text-muted small">Academic Standing</div>
+                  <div class="fs-5 fw-semibold mt-1">
+                    {% if student.meets_indicative_benchmark %}
+                      <span class="text-success"><i class="bi bi-check-circle-fill"></i> Meets Indicative Benchmark (&ge; {{ benchmark_cgpa }})</span>
+                    {% else %}
+                      <span class="text-muted"><i class="bi bi-info-circle"></i> Review Recruiter Specific Criteria</span>
+                    {% endif %}
+                  </div>
+                </div>
+                <div class="col-6">
+                  <div class="text-muted small">Graduation Cohort</div>
+                  <div class="fw-semibold text-dark">Class of {{ student.graduation_year|default:"--" }}</div>
+                </div>
+                <div class="col-6">
+                  <div class="text-muted small">Current Year / Semester</div>
+                  <div class="fw-semibold text-dark">Year {{ student.current_year|default:"--" }}</div>
+                </div>
+                <div class="col-6">
+                  <div class="text-muted small">Class 12th / Diploma %</div>
+                  <div class="fw-semibold text-dark">{{ student.twelfth_percentage|default:"--" }}%</div>
+                </div>
+                <div class="col-6">
+                  <div class="text-muted small">Class 10th %</div>
+                  <div class="fw-semibold text-dark">{{ student.tenth_percentage|default:"--" }}%</div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Professional Links & Bio -->
+          <div class="col-12 col-lg-6">
+            <div class="saas-card p-4 h-100 border">
+              <h5 class="fw-bold mb-3 text-dark pb-2 border-bottom">
+                <i class="bi bi-person-workspace text-teal me-2" style="color: var(--accent-teal, #0D9488);"></i> Career Headline & Links
+              </h5>
+              <div class="mb-3">
+                <div class="text-muted small">Headline</div>
+                <div class="fw-semibold text-dark">{{ student.resume_headline|default:"Student preparing for campus opportunities." }}</div>
+              </div>
+              <div class="mb-3">
+                <div class="text-muted small">About / Summary</div>
+                <div class="small text-secondary">{{ student.bio|default:"No bio summary provided by student."|linebreaks }}</div>
+              </div>
+              <div class="d-flex flex-wrap gap-2 pt-2 border-top">
+                {% if student.linkedin_url %}
+                  <a href="{{ student.linkedin_url }}" target="_blank" class="btn btn-sm btn-outline-primary">
+                    <i class="bi bi-linkedin me-1"></i> LinkedIn
+                  </a>
+                {% endif %}
+                {% if student.github_url %}
+                  <a href="{{ student.github_url }}" target="_blank" class="btn btn-sm btn-outline-dark">
+                    <i class="bi bi-github me-1"></i> GitHub
+                  </a>
+                {% endif %}
+                {% if student.portfolio_website %}
+                  <a href="{{ student.portfolio_website }}" target="_blank" class="btn btn-sm btn-outline-secondary">
+                    <i class="bi bi-globe me-1"></i> Portfolio
+                  </a>
+                {% endif %}
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Competencies & Skills Inventory -->
+        <div class="saas-card p-4 mb-4 border">
+          <h5 class="fw-bold mb-3 text-dark pb-2 border-bottom">
+            <i class="bi bi-boxes text-info me-2"></i> Verified Technical Competencies
+          </h5>
+          <div class="d-flex flex-wrap gap-2">
+            {% for ss in student_skills %}
+              <div class="badge bg-light text-dark border p-2 d-flex align-items-center gap-2">
+                <span class="fw-semibold">{{ ss.skill.name }}</span>
+                <span class="text-warning">
+                  {% for i in "12345"|make_list %}
+                    {% if forloop.counter <= ss.proficiency_level %}★{% else %}☆{% endif %}
+                  {% endfor %}
+                </span>
+                {% if ss.verified_by_institution %}
+                  <span class="badge bg-teal-subtle text-teal ms-1" style="background-color: #CCFBF1; color: #0F766E;">
+                    <i class="bi bi-patch-check-fill"></i> Verified
+                  </span>
+                {% endif %}
+              </div>
+            {% empty %}
+              <div class="text-muted small py-2">No skills registered yet for this student.</div>
+            {% endfor %}
+          </div>
+        </div>
+
+        <!-- Verified Credentials & Badges -->
+        <div class="saas-card p-4 mb-4 border">
+          <div class="d-flex justify-content-between align-items-center mb-3 pb-2 border-bottom">
+            <h5 class="fw-bold mb-0 text-dark">
+              <i class="bi bi-patch-check-fill text-warning me-2"></i> Verified Academic & Professional Credentials
+            </h5>
+            <span class="badge bg-light text-dark border">{{ credentials.count }} Credential{{ credentials.count|pluralize }}</span>
+          </div>
+
+          <div class="row g-3">
+            {% for cred in credentials %}
+              <div class="col-12 col-md-6">
+                <div class="p-3 rounded border bg-light">
+                  <div class="d-flex justify-content-between align-items-start">
+                    <div>
+                      <div class="fw-bold text-dark">{{ cred.title }}</div>
+                      <div class="small text-muted">{{ cred.issuing_organization }}</div>
+                    </div>
+                    {% if cred.status == 'VERIFIED' %}
+                      <span class="badge bg-success">Verified</span>
+                    {% elif cred.status == 'PENDING' %}
+                      <span class="badge bg-warning">Pending Audit</span>
+                    {% else %}
+                      <span class="badge bg-danger">Rejected</span>
+                    {% endif %}
+                  </div>
+                  {% if cred.issue_date %}
+                    <div class="small text-secondary mt-2">Issued: {{ cred.issue_date }}</div>
+                  {% endif %}
+                </div>
+              </div>
+            {% empty %}
+              <div class="col-12 text-muted small py-2">No credentials submitted by student.</div>
+            {% endfor %}
+          </div>
+        </div>
+
+        <!-- Campus Application History -->
+        <div class="saas-card p-4 mb-4 border">
+          <h5 class="fw-bold mb-3 text-dark pb-2 border-bottom">
+            <i class="bi bi-kanban text-teal me-2" style="color: var(--accent-teal, #0D9488);"></i> Placement Applications History
+          </h5>
+
+          <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0">
+              <thead class="table-light small">
+                <tr>
+                  <th>Company & Role</th>
+                  <th>Applied Date</th>
+                  <th>Current Stage</th>
+                  <th>Placement Status</th>
+                </tr>
+              </thead>
+              <tbody>
+                {% for app in applications %}
+                  <tr>
+                    <td>
+                      <div class="fw-bold text-dark">{{ app.opportunity.title }}</div>
+                      <div class="small text-muted">{{ app.opportunity.company.name|default:"Partner Employer" }}</div>
+                    </td>
+                    <td class="small text-muted">{{ app.applied_at|date:"M d, Y" }}</td>
+                    <td>
+                      <span class="badge {{ app.get_status_badge_class }}">
+                        {{ app.get_status_display }}
+                      </span>
+                    </td>
+                    <td>
+                      {% if app.status == 'ACCEPTED' %}
+                        <span class="badge bg-success"><i class="bi bi-check-circle-fill me-1"></i> Offer Accepted</span>
+                      {% elif app.status == 'INTERVIEW' %}
+                        <span class="badge bg-info text-white">Interview Active</span>
+                      {% elif app.status == 'SHORTLISTED' %}
+                        <span class="badge bg-primary text-white">Shortlisted</span>
+                      {% elif app.status == 'REJECTED' %}
+                        <span class="badge bg-light text-danger border">Not Selected</span>
+                      {% else %}
+                        <span class="badge bg-light text-secondary border">In Review</span>
+                      {% endif %}
+                    </td>
+                  </tr>
+                {% empty %}
+                  <tr>
+                    <td colspan="4" class="text-center py-4 text-muted">No applications submitted by this student.</td>
+                  </tr>
+                {% endfor %}
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- Assessment Attempts -->
+        <div class="saas-card p-4 border">
+          <h5 class="fw-bold mb-3 text-dark pb-2 border-bottom">
+            <i class="bi bi-check2-circle text-primary me-2"></i> Skill Assessment Attempts
+          </h5>
+
+          <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0">
+              <thead class="table-light small">
+                <tr>
+                  <th>Assessment Module</th>
+                  <th>Attempt Date</th>
+                  <th>Score (%)</th>
+                  <th>Outcome</th>
+                </tr>
+              </thead>
+              <tbody>
+                {% for attempt in assessments %}
+                  <tr>
+                    <td><strong>{{ attempt.assessment.title }}</strong></td>
+                    <td class="small text-muted">{{ attempt.attempted_at|date:"M d, Y" }}</td>
+                    <td><span class="fw-bold">{{ attempt.score }}%</span></td>
+                    <td>
+                      {% if attempt.passed %}
+                        <span class="badge bg-success">Passed</span>
+                      {% else %}
+                        <span class="badge bg-danger">Needs Improvement</span>
+                      {% endif %}
+                    </td>
+                  </tr>
+                {% empty %}
+                  <tr>
+                    <td colspan="4" class="text-center py-4 text-muted">No assessment attempts recorded.</td>
+                  </tr>
+                {% endfor %}
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+      </main>
+    </div>
+  </div>
+</div>
+{% endblock %}

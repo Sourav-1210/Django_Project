@@ -1,0 +1,129 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Register | Nest — Network for Education, Skills & Talent{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+
+  <div class="text-center mb-5">
+    <div class="nest-section-label" style="justify-content:center;">Join Nest</div>
+    <h1 style="font-family:var(--nb-font-display); font-weight:800; font-size:2rem; letter-spacing:-0.03em; color:var(--nb-black); margin-bottom:8px;">
+      Select your role
+    </h1>
+    <p style="color:#666; font-size:0.9375rem; max-width:520px; margin:0 auto; line-height:1.6;">
+      Choose your stakeholder role to configure your workspace, credentials, and institutional workflows.
+    </p>
+  </div>
+
+  <div class="register-role-grid">
+
+    <!-- 1. Student -->
+    <div class="card h-100 d-flex flex-column" style="overflow:hidden;">
+      <div style="height:6px; background:var(--nb-blue);"></div>
+      <div class="card-body p-4 d-flex flex-column">
+        <div class="d-flex align-items-center gap-3 mb-3">
+          <div style="width:40px;height:40px;background:var(--nb-blue-bg);border:2px solid var(--nb-black);border-radius:var(--nb-radius);display:flex;align-items:center;justify-content:center;font-size:1.1rem;">
+            🎓
+          </div>
+          <h2 style="font-family:var(--nb-font-display);font-weight:800;font-size:1rem;color:var(--nb-black);margin:0;">Student</h2>
+        </div>
+        <p style="color:#555;font-size:0.8125rem;line-height:1.6;flex:1;margin-bottom:14px;">
+          Benchmark competencies, complete skill assessments, maintain your portfolio, and apply for campus placements.
+        </p>
+        <ul class="list-unstyled mb-4" style="font-size:0.78rem;">
+          <li class="mb-1"><span style="color:var(--nb-green); font-weight:800;">✓</span> &nbsp;Technical assessments</li>
+          <li class="mb-1"><span style="color:var(--nb-green); font-weight:800;">✓</span> &nbsp;Skill gap analysis</li>
+          <li class="mb-1"><span style="color:var(--nb-green); font-weight:800;">✓</span> &nbsp;Verified portfolio</li>
+        </ul>
+        <a href="{% url 'accounts:register_student' %}" class="btn btn-primary w-100 mt-auto">
+          Register Student &rarr;
+        </a>
+      </div>
+    </div>
+
+    <!-- 2. Recruiter -->
+    <div class="card h-100 d-flex flex-column" style="overflow:hidden;">
+      <div style="height:6px; background:var(--nb-yellow);"></div>
+      <div class="card-body p-4 d-flex flex-column">
+        <div class="d-flex align-items-center gap-3 mb-3">
+          <div style="width:40px;height:40px;background:var(--nb-yellow-bg);border:2px solid var(--nb-black);border-radius:var(--nb-radius);display:flex;align-items:center;justify-content:center;font-size:1.1rem;">
+            🏢
+          </div>
+          <h2 style="font-family:var(--nb-font-display);font-weight:800;font-size:1rem;color:var(--nb-black);margin:0;">Recruiter</h2>
+        </div>
+        <p style="color:#555;font-size:0.8125rem;line-height:1.6;flex:1;margin-bottom:14px;">
+          Post openings with weighted competencies, evaluate candidate match scores, and manage talent pipelines.
+        </p>
+        <ul class="list-unstyled mb-4" style="font-size:0.78rem;">
+          <li class="mb-1"><span style="color:var(--nb-green); font-weight:800;">✓</span> &nbsp;Post opportunities</li>
+          <li class="mb-1"><span style="color:var(--nb-green); font-weight:800;">✓</span> &nbsp;Competency weighting</li>
+          <li class="mb-1"><span style="color:var(--nb-green); font-weight:800;">✓</span> &nbsp;Applicant rankings</li>
+        </ul>
+        <a href="{% url 'accounts:register_recruiter' %}" class="btn btn-primary w-100 mt-auto">
+          Register Recruiter &rarr;
+        </a>
+      </div>
+    </div>
+
+    <!-- 3. Faculty -->
+    <div class="card h-100 d-flex flex-column" style="overflow:hidden;">
+      <div style="height:6px; background:var(--nb-purple);"></div>
+      <div class="card-body p-4 d-flex flex-column">
+        <div class="d-flex align-items-center gap-3 mb-3">
+          <div style="width:40px;height:40px;background:var(--nb-purple-bg);border:2px solid var(--nb-black);border-radius:var(--nb-radius);display:flex;align-items:center;justify-content:center;font-size:1.1rem;">
+            👨‍🏫
+          </div>
+          <h2 style="font-family:var(--nb-font-display);font-weight:800;font-size:1rem;color:var(--nb-black);margin:0;">Faculty</h2>
+        </div>
+        <p style="color:#555;font-size:0.8125rem;line-height:1.6;flex:1;margin-bottom:14px;">
+          Review student internship progress logbooks, participate in industry sabbaticals, and engage in joint R&amp;D.
+        </p>
+        <ul class="list-unstyled mb-4" style="font-size:0.78rem;">
+          <li class="mb-1"><span style="color:var(--nb-green); font-weight:800;">✓</span> &nbsp;Logbook mentorship</li>
+          <li class="mb-1"><span style="color:var(--nb-green); font-weight:800;">✓</span> &nbsp;Corporate sabbaticals</li>
+          <li class="mb-1"><span style="color:var(--nb-green); font-weight:800;">✓</span> &nbsp;Joint R&amp;D projects</li>
+        </ul>
+        <a href="{% url 'accounts:register_faculty' %}" class="btn btn-primary w-100 mt-auto">
+          Register Faculty &rarr;
+        </a>
+      </div>
+    </div>
+
+    <!-- 4. Placement Cell -->
+    <div class="card h-100 d-flex flex-column" style="overflow:hidden;">
+      <div style="height:6px; background:var(--nb-orange);"></div>
+      <div class="card-body p-4 d-flex flex-column">
+        <div class="d-flex align-items-center gap-3 mb-3">
+          <div style="width:40px;height:40px;background:var(--nb-orange-bg);border:2px solid var(--nb-black);border-radius:var(--nb-radius);display:flex;align-items:center;justify-content:center;font-size:1.1rem;">
+            🏛️
+          </div>
+          <h2 style="font-family:var(--nb-font-display);font-weight:800;font-size:1rem;color:var(--nb-black);margin:0;">Placement Cell</h2>
+        </div>
+        <p style="color:#555;font-size:0.8125rem;line-height:1.6;flex:1;margin-bottom:14px;">
+          Coordinate recruitment drives, verify student digital credentials, and track department placement metrics.
+        </p>
+        <ul class="list-unstyled mb-4" style="font-size:0.78rem;">
+          <li class="mb-1"><span style="color:var(--nb-green); font-weight:800;">✓</span> &nbsp;Placement drives</li>
+          <li class="mb-1"><span style="color:var(--nb-green); font-weight:800;">✓</span> &nbsp;Credential verification</li>
+          <li class="mb-1"><span style="color:var(--nb-green); font-weight:800;">✓</span> &nbsp;Cohort analytics</li>
+        </ul>
+        <a href="{% url 'accounts:register_institution' %}" class="btn btn-primary w-100 mt-auto">
+          Register Placement Cell &rarr;
+        </a>
+      </div>
+    </div>
+
+  </div>
+
+  <div class="text-center mt-5" style="border-top: 2px solid rgba(10,10,10,0.1); padding-top:24px; max-width:500px; margin-inline:auto;">
+    <p class="text-secondary small mb-0">
+      Already have an account?
+      <a href="{% url 'accounts:login' %}" class="fw-bold text-decoration-none ms-1" style="color:var(--nb-blue);">
+        Sign in here &rarr;
+      </a>
+    </p>
+  </div>
+
+</div>
+{% endblock %}

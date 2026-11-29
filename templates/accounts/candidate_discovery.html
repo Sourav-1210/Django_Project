@@ -1,0 +1,322 @@
+﻿{% extends 'base.html' %}
+
+{% block title %}Candidate Discovery & Talent Sourcing | Nest{% endblock %}
+
+{% block content %}
+<div class="dashboard-workspace py-4">
+  <div class="container-fluid px-lg-4 px-xl-5">
+    
+    <!-- Breadcrumb -->
+    <nav aria-label="breadcrumb" class="mb-3">
+      <ol class="breadcrumb small">
+        <li class="breadcrumb-item"><a href="{% url 'core:home' %}" class="text-secondary"><i class="bi bi-house-door me-1"></i>Home</a></li>
+        <li class="breadcrumb-item"><a href="{% url 'accounts:recruiter_dashboard' %}" class="text-secondary">Recruiter Workspace</a></li>
+        <li class="breadcrumb-item active text-dark fw-semibold" aria-current="page">Candidate Discovery</li>
+      </ol>
+    </nav>
+
+    <div class="row g-4">
+      
+      <!-- ====================================================================
+           LEFT COLUMN: RECRUITER SIDEBAR
+           ==================================================================== -->
+      <aside class="col-12 col-md-4 col-lg-3 col-xl-2">
+        {% include 'includes/recruiter_sidebar.html' %}
+      </aside>
+
+      <!-- ====================================================================
+           RIGHT COLUMN: TALENT DISCOVERY WORKSPACE
+           ==================================================================== -->
+      <main class="col-12 col-md-8 col-lg-9 col-xl-10">
+        
+        <!-- Header Banner -->
+        <div class="saas-card p-4 mb-4 border bg-white">
+          <div class="d-flex flex-wrap justify-content-between align-items-center gap-3">
+            <div>
+              <div class="d-flex align-items-center gap-2">
+                <h3 class="fw-bold mb-1 text-dark">Candidate Discovery & Talent Pool</h3>
+                <span class="badge bg-teal-subtle text-teal border border-teal-subtle small px-2 py-1" style="background-color: #CCFBF1; color: #0F766E;">
+                  <i class="bi bi-shield-check me-1"></i> Privacy-Preserved Talent Pool
+                </span>
+              </div>
+              <p class="text-secondary small mb-0">Discover verified students and graduates with transparent competency matching across colleges</p>
+            </div>
+            <div class="text-end">
+              <span class="badge bg-light text-dark border p-2 fs-6">
+                <i class="bi bi-people-fill text-teal me-1" style="color: var(--color-teal-accent, #0D9488);"></i>
+                {{ page_obj.paginator.count }} Available Candidate{{ page_obj.paginator.count|pluralize }}
+              </span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Filter & Search Controls -->
+        <div class="saas-card p-4 mb-4 border" id="search-filters">
+          <form method="get" class="row g-3 align-items-end">
+            <!-- Keyword Search -->
+            <div class="col-12 col-md-4">
+              <label class="form-label small fw-semibold text-secondary">Keyword Search</label>
+              <div class="input-group">
+                <span class="input-group-text bg-white border-end-0"><i class="bi bi-search text-muted"></i></span>
+                <input type="text" name="q" class="form-control border-start-0" placeholder="Search by name, headline, bio..." value="{{ search_text }}">
+              </div>
+            </div>
+
+            <!-- Skill Filter -->
+            <div class="col-12 col-sm-6 col-md-2">
+              <label class="form-label small fw-semibold text-secondary">Skill / Competency</label>
+              <input type="text" name="skill" class="form-control" list="skillsList" placeholder="e.g. Python, SQL" value="{{ skill_query }}">
+              <datalist id="skillsList">
+                {% for sk in all_skills %}
+                  <option value="{{ sk.name }}">
+                {% endfor %}
+              </datalist>
+            </div>
+
+            <!-- Degree Filter -->
+            <div class="col-6 col-sm-6 col-md-2">
+              <label class="form-label small fw-semibold text-secondary">Degree</label>
+              <select name="degree" class="form-select">
+                <option value="">All Degrees</option>
+                {% for code, label in degrees %}
+                  <option value="{{ code }}" {% if degree_query == code %}selected{% endif %}>{{ code }}</option>
+                {% endfor %}
+              </select>
+            </div>
+
+            <!-- Branch Filter -->
+            <div class="col-6 col-sm-6 col-md-2">
+              <label class="form-label small fw-semibold text-secondary">Branch / Stream</label>
+              <select name="branch" class="form-select">
+                <option value="">All Branches</option>
+                {% for val, label in branches %}
+                  <option value="{{ val }}" {% if branch_query == val %}selected{% endif %}>{{ label }}</option>
+                {% endfor %}
+              </select>
+            </div>
+
+            <!-- Min CGPA -->
+            <div class="col-6 col-sm-6 col-md-1">
+              <label class="form-label small fw-semibold text-secondary">Min CGPA</label>
+              <input type="number" name="min_cgpa" class="form-control" step="0.5" min="0" max="10" placeholder="7.0" value="{{ min_cgpa }}">
+            </div>
+
+            <!-- Submit / Reset Buttons -->
+            <div class="col-6 col-sm-6 col-md-1 d-flex gap-1">
+              <button type="submit" class="btn btn-teal w-100" title="Apply Filters">
+                <i class="bi bi-funnel"></i>
+              </button>
+              <a href="{% url 'accounts:candidate_discovery' %}" class="btn btn-outline-secondary" title="Clear Filters">
+                <i class="bi bi-x-lg"></i>
+              </a>
+            </div>
+          </form>
+
+          <!-- Quick Skills Tag Suggestions -->
+          <div class="d-flex align-items-center gap-2 mt-3 pt-3 border-top flex-wrap">
+            <span class="small text-muted fw-semibold"><i class="bi bi-tags me-1"></i> Popular Skills:</span>
+            {% for sk in all_skills|slice:":10" %}
+              <a href="?skill={{ sk.name }}" class="badge bg-light text-dark border text-decoration-none py-1 px-2">
+                {{ sk.name }}
+              </a>
+            {% endfor %}
+          </div>
+        </div>
+
+        <!-- Privacy Notice Banner -->
+        <div class="alert alert-secondary py-2 small mb-4 d-flex align-items-center gap-2 bg-light border">
+          <i class="bi bi-shield-lock-fill text-primary fs-5"></i>
+          <div>
+            <strong>Nest Privacy Safeguard:</strong> Candidate private contact details (phone, email) and unredacted resumes are strictly protected. Resumes become downloadable once a candidate submits an active application to your recruitment openings.
+          </div>
+        </div>
+
+        <!-- Candidate Cards Grid -->
+        <div class="row g-3 mb-4">
+          {% for candidate in page_obj %}
+            <div class="col-12 col-md-6 col-xl-4">
+              <div class="saas-card p-4 h-100 border d-flex flex-column justify-content-between">
+                
+                <div>
+                  <!-- Card Header: Initials, Name, College -->
+                  <div class="d-flex align-items-start gap-3 mb-3">
+                    <div class="rounded-circle text-white d-flex align-items-center justify-content-center fw-bold fs-5 flex-shrink-0" style="width: 48px; height: 48px; background-color: var(--color-teal-accent, #0D9488);">
+                      {{ candidate.full_name|slice:":1" }}
+                    </div>
+                    <div class="overflow-hidden">
+                      <h6 class="fw-bold mb-0 text-truncate text-dark" title="{{ candidate.full_name }}">
+                        {{ candidate.full_name }}
+                      </h6>
+                      <div class="small text-muted text-truncate" title="{{ candidate.institution.name }}">
+                        <i class="bi bi-mortarboard me-1"></i>{{ candidate.institution.name|default:"College" }}
+                      </div>
+                      <div class="small text-secondary">
+                        {{ candidate.degree }} &bull; {{ candidate.branch }}
+                      </div>
+                    </div>
+                  </div>
+
+                  <!-- Academic Badges Strip -->
+                  <div class="d-flex flex-wrap gap-2 mb-3">
+                    <span class="badge bg-light text-dark border small">
+                      <i class="bi bi-calendar-event me-1"></i> Batch {{ candidate.graduation_year }}
+                    </span>
+                    
+                    {% if candidate.show_academic_scores %}
+                      <span class="badge bg-light text-dark border small">
+                        <i class="bi bi-award me-1"></i> CGPA: <strong>{{ candidate.cgpa }}/10</strong>
+                      </span>
+                    {% else %}
+                      <span class="badge bg-light text-muted border small" title="Score hidden per student privacy setting">
+                        <i class="bi bi-lock me-1"></i> CGPA: Private
+                      </span>
+                    {% endif %}
+
+                    {% if candidate.is_placed %}
+                      <span class="badge bg-success-subtle text-success border border-success-subtle small">
+                        Placed
+                      </span>
+                    {% else %}
+                      <span class="badge bg-warning-subtle text-warning border border-warning-subtle small">
+                        Available
+                      </span>
+                    {% endif %}
+                  </div>
+
+                  <!-- Headline or Bio -->
+                  {% if candidate.resume_headline %}
+                    <p class="small text-dark fw-medium mb-2 line-clamp-2">
+                      {{ candidate.resume_headline }}
+                    </p>
+                  {% elif candidate.bio %}
+                    <p class="small text-muted mb-2 line-clamp-2">
+                      {{ candidate.bio|truncatewords:18 }}
+                    </p>
+                  {% endif %}
+
+                  <!-- Verified Competencies Tags -->
+                  <div class="mb-3">
+                    <div class="small fw-semibold text-secondary mb-1">Competencies:</div>
+                    <div class="d-flex flex-wrap gap-1">
+                      {% for st_skill in candidate.skills.all|slice:":5" %}
+                        <span class="badge bg-teal-subtle text-teal border border-teal-subtle small px-2 py-1" style="background-color: #CCFBF1; color: #0F766E;">
+                          {{ st_skill.skill.name }}
+                          {% if st_skill.is_assessed %}
+                            <i class="bi bi-patch-check-fill text-primary" title="Assessed Standard"></i>
+                          {% endif %}
+                        </span>
+                      {% empty %}
+                        <span class="text-muted small">No verified skills listed yet</span>
+                      {% endfor %}
+                      {% if candidate.skills.count > 5 %}
+                        <span class="badge bg-light text-muted border small">+{{ candidate.skills.count|add:"-5" }} more</span>
+                      {% endif %}
+                    </div>
+                  </div>
+
+                  <!-- External Links if consented -->
+                  {% if candidate.show_external_links %}
+                    <div class="d-flex align-items-center gap-2 mb-3">
+                      {% if candidate.github_url %}
+                        <a href="{{ candidate.github_url }}" target="_blank" class="text-secondary hover-teal" title="GitHub">
+                          <i class="bi bi-github fs-6"></i>
+                        </a>
+                      {% endif %}
+                      {% if candidate.linkedin_url %}
+                        <a href="{{ candidate.linkedin_url }}" target="_blank" class="text-secondary hover-teal" title="LinkedIn">
+                          <i class="bi bi-linkedin fs-6"></i>
+                        </a>
+                      {% endif %}
+                      {% if candidate.portfolio_website %}
+                        <a href="{{ candidate.portfolio_website }}" target="_blank" class="text-secondary hover-teal" title="Personal Website">
+                          <i class="bi bi-globe fs-6"></i>
+                        </a>
+                      {% endif %}
+                    </div>
+                  {% endif %}
+
+                </div>
+
+                <!-- Card Footer Actions -->
+                <div class="pt-3 border-top mt-2">
+                  <div class="d-flex justify-content-between align-items-center">
+                    {% if candidate.id in applied_student_ids %}
+                      <span class="badge bg-success-subtle text-success border border-success-subtle small px-2 py-1">
+                        <i class="bi bi-check-circle-fill me-1"></i> Active Applicant
+                      </span>
+                      <div class="d-flex gap-1">
+                        {% if candidate.has_resume %}
+                          <a href="{% url 'accounts:serve_student_resume' username=candidate.user.username %}" class="btn btn-xs btn-outline-teal btn-sm" title="Download Placement Resume">
+                            <i class="bi bi-file-earmark-arrow-down"></i> Resume
+                          </a>
+                        {% endif %}
+                        <a href="{% url 'accounts:public_portfolio' username=candidate.user.username %}" class="btn btn-xs btn-outline-secondary btn-sm" target="_blank">
+                          Profile &rarr;
+                        </a>
+                      </div>
+                    {% else %}
+                      <span class="badge bg-light text-muted border small">
+                        Talent Pool
+                      </span>
+                      <a href="{% url 'accounts:public_portfolio' username=candidate.user.username %}" class="btn btn-xs btn-outline-teal btn-sm" target="_blank">
+                        View Portfolio &rarr;
+                      </a>
+                    {% endif %}
+                  </div>
+                </div>
+
+              </div>
+            </div>
+          {% empty %}
+            <div class="col-12 text-center py-5">
+              <div class="saas-card p-5 border text-center">
+                <i class="bi bi-search fs-1 text-muted d-block mb-3"></i>
+                <h5 class="fw-bold text-dark">No Candidates Found</h5>
+                <p class="text-secondary small mb-3">No candidates match your current filter criteria. Try adjusting the skill keyword, branch, or CGPA cutoff.</p>
+                <a href="{% url 'accounts:candidate_discovery' %}" class="btn btn-outline-teal btn-sm">
+                  Reset All Filters
+                </a>
+              </div>
+            </div>
+          {% endfor %}
+        </div>
+
+        <!-- Pagination Controls -->
+        {% if page_obj.has_other_pages %}
+          <nav aria-label="Candidate Discovery Pagination" class="d-flex justify-content-center">
+            <ul class="pagination pagination-sm">
+              {% if page_obj.has_previous %}
+                <li class="page-item">
+                  <a class="page-link" href="?page={{ page_obj.previous_page_number }}&q={{ search_text }}&skill={{ skill_query }}&degree={{ degree_query }}&branch={{ branch_query }}&min_cgpa={{ min_cgpa }}">&laquo; Previous</a>
+                </li>
+              {% else %}
+                <li class="page-item disabled"><span class="page-link">&laquo; Previous</span></li>
+              {% endif %}
+
+              {% for num in page_obj.paginator.page_range %}
+                {% if page_obj.number == num %}
+                  <li class="page-item active"><span class="page-link bg-teal border-teal">{{ num }}</span></li>
+                {% elif num > page_obj.number|add:'-3' and num < page_obj.number|add:'3' %}
+                  <li class="page-item">
+                    <a class="page-link" href="?page={{ num }}&q={{ search_text }}&skill={{ skill_query }}&degree={{ degree_query }}&branch={{ branch_query }}&min_cgpa={{ min_cgpa }}">{{ num }}</a>
+                  </li>
+                {% endif %}
+              {% endfor %}
+
+              {% if page_obj.has_next %}
+                <li class="page-item">
+                  <a class="page-link" href="?page={{ page_obj.next_page_number }}&q={{ search_text }}&skill={{ skill_query }}&degree={{ degree_query }}&branch={{ branch_query }}&min_cgpa={{ min_cgpa }}">Next &raquo;</a>
+                </li>
+              {% else %}
+                <li class="page-item disabled"><span class="page-link">Next &raquo;</span></li>
+              {% endif %}
+            </ul>
+          </nav>
+        {% endif %}
+
+      </main>
+
+    </div>
+  </div>
+</div>
+{% endblock %}

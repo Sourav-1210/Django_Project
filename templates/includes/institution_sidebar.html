@@ -1,0 +1,205 @@
+<!-- Institution / Placement Officer Sidebar Navigation Component -->
+<div class="d-md-none mb-3">
+  <button class="btn btn-outline-secondary w-100 d-flex justify-content-between align-items-center" type="button" data-bs-toggle="collapse" data-bs-target="#institutionSidebarNav" aria-expanded="false" aria-controls="institutionSidebarNav">
+    <span class="fw-semibold text-primary"><i class="bi bi-building me-2 text-primary"></i> Placement Workspace Nav</span>
+    <i class="bi bi-chevron-down"></i>
+  </button>
+</div>
+
+<div class="collapse d-md-block dashboard-sidebar aic-sidebar" id="institutionSidebarNav">
+  
+  <!-- Mini Institution Identity Card -->
+  <div class="sidebar-user-card text-center mb-3">
+    <div class="rounded-circle text-white d-inline-flex align-items-center justify-content-center fw-bold fs-4 mb-2 shadow-xs bg-primary" style="width: 50px; height: 50px;">
+      {% if institution.name %}
+        {{ institution.name|slice:":1" }}
+      {% else %}
+        <i class="bi bi-mortarboard-fill"></i>
+      {% endif %}
+    </div>
+    <div class="fw-bold text-dark text-truncate" title="{{ institution.name|default:'Placement Directorate' }}">
+      {{ institution.name|default:"Partner Academic Institution" }}
+    </div>
+    <div class="small text-muted text-truncate">
+      {{ request.user.institution_profile.designation|default:"Placement Directorate" }}
+    </div>
+    <div class="small text-secondary text-truncate">
+      {{ institution.city|default:"" }}{% if institution.state %}, {{ institution.state }}{% endif %}
+    </div>
+    <div class="mt-2">
+      <span class="badge bg-light text-secondary border small px-2 py-1">
+        <i class="bi bi-shield-check text-success me-1"></i> Verified Placement Cell
+      </span>
+    </div>
+  </div>
+
+  <!-- Semantic Navigation Sections -->
+  <nav class="sidebar-nav">
+    
+    <!-- SECTION 1: OVERVIEW -->
+    <div class="sidebar-section-label">Overview</div>
+    <a href="{% url 'analytics:institution_dashboard' %}" class="nav-link {% if request.resolver_match.url_name == 'institution_dashboard' %}active{% endif %}">
+      <div class="nav-link-content">
+        <i class="bi bi-grid-1x2-fill"></i>
+        <span>Institution Dashboard</span>
+      </div>
+    </a>
+    <a href="{% url 'analytics:institution_dashboard' %}#placement-funnel" class="nav-link">
+      <div class="nav-link-content">
+        <i class="bi bi-pie-chart-fill"></i>
+        <span>Placement Overview</span>
+      </div>
+    </a>
+
+    <!-- SECTION 2: STUDENTS -->
+    <div class="sidebar-section-label">Students</div>
+    <a href="{% url 'analytics:student_directory' %}" class="nav-link {% if request.resolver_match.url_name == 'student_directory' and not request.GET.eligible %}active{% endif %}">
+      <div class="nav-link-content">
+        <i class="bi bi-people-fill"></i>
+        <span>Student Directory</span>
+      </div>
+      {% if total_students_count %}
+        <span class="sidebar-badge">{{ total_students_count }}</span>
+      {% elif total_students %}
+        <span class="sidebar-badge">{{ total_students }}</span>
+      {% endif %}
+    </a>
+    <a href="{% url 'analytics:student_directory' %}?eligible=1" class="nav-link {% if request.resolver_match.url_name == 'student_directory' and request.GET.eligible == '1' %}active{% endif %}">
+      <div class="nav-link-content">
+        <i class="bi bi-check2-circle"></i>
+        <span>Placement Eligible</span>
+      </div>
+    </a>
+    <a href="{% url 'analytics:student_directory' %}#batch-filters" class="nav-link">
+      <div class="nav-link-content">
+        <i class="bi bi-diagram-3"></i>
+        <span>Department Batches</span>
+      </div>
+    </a>
+
+    <!-- SECTION 3: PLACEMENTS -->
+    <div class="sidebar-section-label">Placements</div>
+    <a href="{% url 'analytics:placement_drives' %}" class="nav-link {% if request.resolver_match.url_name == 'placement_drives' %}active{% endif %}">
+      <div class="nav-link-content">
+        <i class="bi bi-briefcase-fill"></i>
+        <span>Placement Drives</span>
+      </div>
+    </a>
+    <a href="{% url 'opportunities:opportunity_list' %}" class="nav-link">
+      <div class="nav-link-content">
+        <i class="bi bi-card-checklist"></i>
+        <span>Active Job Postings</span>
+      </div>
+    </a>
+    <a href="{% url 'analytics:placement_applications' %}" class="nav-link {% if request.resolver_match.url_name == 'placement_applications' %}active{% endif %}">
+      <div class="nav-link-content">
+        <i class="bi bi-kanban"></i>
+        <span>Application Tracker</span>
+      </div>
+    </a>
+
+    <!-- SECTION 4: RECRUITERS -->
+    <div class="sidebar-section-label">Recruiters</div>
+    <a href="{% url 'analytics:company_coordination' %}" class="nav-link {% if request.resolver_match.url_name == 'company_coordination' %}active{% endif %}">
+      <div class="nav-link-content">
+        <i class="bi bi-building-check"></i>
+        <span>Partner Companies</span>
+      </div>
+    </a>
+    <a href="{% url 'analytics:company_coordination' %}#recruiter-contacts" class="nav-link">
+      <div class="nav-link-content">
+        <i class="bi bi-person-lines-fill"></i>
+        <span>Recruiter Contacts</span>
+      </div>
+    </a>
+    <a href="{% url 'collaborations:collaboration_list' %}" class="nav-link">
+      <div class="nav-link-content">
+        <i class="bi bi-arrow-left-right"></i>
+        <span>Collaborations</span>
+      </div>
+    </a>
+
+    <!-- SECTION 5: ASSESSMENT -->
+    <div class="sidebar-section-label">Assessment</div>
+    <a href="{% url 'skills:assessment_list' %}" class="nav-link">
+      <div class="nav-link-content">
+        <i class="bi bi-check2-square"></i>
+        <span>Assessments</span>
+      </div>
+    </a>
+    <a href="{% url 'analytics:institution_skills' %}" class="nav-link {% if request.resolver_match.url_name == 'institution_skills' %}active{% endif %}">
+      <div class="nav-link-content">
+        <i class="bi bi-boxes"></i>
+        <span>Skill Inventory</span>
+      </div>
+    </a>
+    <a href="{% url 'credentials:pending_verifications' %}" class="nav-link">
+      <div class="nav-link-content">
+        <i class="bi bi-patch-check"></i>
+        <span>Verified Credentials</span>
+      </div>
+      {% if pending_verifications_count > 0 %}
+        <span class="badge bg-danger rounded-pill">{{ pending_verifications_count }}</span>
+      {% endif %}
+    </a>
+
+    <!-- SECTION 6: REPORTS -->
+    <div class="sidebar-section-label">Reports</div>
+    <a href="{% url 'analytics:institution_dashboard' %}#dept-breakdown" class="nav-link">
+      <div class="nav-link-content">
+        <i class="bi bi-file-earmark-bar-graph"></i>
+        <span>Department Reports</span>
+      </div>
+    </a>
+    <a href="{% url 'analytics:institution_dashboard' %}#stat-cards" class="nav-link">
+      <div class="nav-link-content">
+        <i class="bi bi-graph-up"></i>
+        <span>Placement Statistics</span>
+      </div>
+    </a>
+    <a href="{% url 'analytics:export_placement_csv' %}" class="nav-link">
+      <div class="nav-link-content">
+        <i class="bi bi-file-earmark-arrow-down"></i>
+        <span>Export CSV Data</span>
+      </div>
+    </a>
+
+    <!-- SECTION 7: INSTITUTION -->
+    <div class="sidebar-section-label">Institution</div>
+    <a href="{% url 'accounts:profile_edit' %}" class="nav-link {% if request.resolver_match.url_name == 'profile_edit' %}active{% endif %}">
+      <div class="nav-link-content">
+        <i class="bi bi-building-gear"></i>
+        <span>Campus Profile</span>
+      </div>
+    </a>
+    <a href="{% url 'accounts:profile_edit' %}#placement-settings" class="nav-link">
+      <div class="nav-link-content">
+        <i class="bi bi-gear"></i>
+        <span>Placement Settings</span>
+      </div>
+    </a>
+
+  </nav>
+
+  <!-- SkillSync Style User Profile Footer -->
+  <div class="pt-3 mt-4 border-top d-flex align-items-center gap-2">
+    <div class="aic-avatar-circle" style="width: 32px; height: 32px; font-size: 0.75rem;">
+      {{ request.user.first_name|default:request.user.username|slice:":1"|upper }}
+    </div>
+    <div class="flex-grow-1 overflow-hidden">
+      <div class="fw-semibold text-dark small text-truncate" style="font-size: 0.8125rem;">
+        {{ request.user.get_full_name|default:request.user.username }}
+      </div>
+      <div class="text-secondary small text-truncate" style="font-size: 0.7rem;">
+        {{ request.user.institution_profile.designation|default:"Placement Directorate" }}
+      </div>
+    </div>
+    <form method="post" action="{% url 'accounts:logout' %}" class="m-0 p-0">
+      {% csrf_token %}
+      <button type="submit" class="btn btn-sm btn-link text-secondary p-0 border-0" title="Sign Out">
+        <i class="bi bi-box-arrow-right"></i>
+      </button>
+    </form>
+  </div>
+
+</div>

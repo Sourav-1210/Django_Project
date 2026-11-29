@@ -1,0 +1,70 @@
+{% extends 'base.html' %}
+
+{% block title %}Curated Learning Resources | Skill Development{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+  <div class="d-flex flex-wrap justify-content-between align-items-center mb-4">
+    <div>
+      <h2 class="fw-bold mb-1">Learning Resources & Up-skilling Portal</h2>
+      <p class="text-muted small mb-0">High-yield courses, official documentations, and roadmaps to bridge skill gaps</p>
+    </div>
+    <a href="{% url 'skills:assessment_list' %}" class="btn btn-teal">
+      <i class="bi bi-cpu me-1"></i> Verify Skills With Assessment
+    </a>
+  </div>
+
+  <!-- Filter Bar -->
+  <div class="saas-card p-3 mb-4">
+    <form method="get" class="row g-2 align-items-center">
+      <div class="col-md-8">
+        <select name="skill" class="form-select" onchange="this.form.submit()">
+          <option value="">All Competencies / Skills</option>
+          {% for sk in skills %}
+            <option value="{{ sk.slug }}" {% if selected_skill == sk.slug %}selected{% endif %}>{{ sk.name }}</option>
+          {% endfor %}
+        </select>
+      </div>
+      <div class="col-md-4 d-flex gap-2">
+        <button type="submit" class="btn btn-navy flex-grow-1">Filter</button>
+        {% if selected_skill %}
+          <a href="{% url 'skills:learning_resources_list' %}" class="btn btn-outline-secondary">Reset</a>
+        {% endif %}
+      </div>
+    </form>
+  </div>
+
+  <div class="row g-4">
+    {% for res in resources %}
+      <div class="col-md-6 col-lg-4">
+        <div class="saas-card p-4 h-100 d-flex flex-column">
+          <div class="d-flex justify-content-between align-items-start mb-2">
+            <span class="badge bg-light text-dark border">{{ res.skill.name }}</span>
+            <span class="badge bg-secondary">{{ res.get_resource_type_display }}</span>
+          </div>
+          <h5 class="fw-bold text-dark mb-1">{{ res.title }}</h5>
+          <div class="small text-muted mb-3">
+            Provider: <strong>{{ res.provider }}</strong> &bull; Estimated: {{ res.estimated_hours }} Hours
+          </div>
+          <p class="small text-muted flex-grow-1 mb-3">
+            {{ res.description|default:"Curated learning module tailored to enhance real-world engineering proficiency." }}
+          </p>
+          <div class="mt-auto pt-3 border-top">
+            <a href="{{ res.url }}" target="_blank" class="btn btn-teal btn-sm w-100">
+              Access Course / Docs <i class="bi bi-box-arrow-up-right ms-1"></i>
+            </a>
+          </div>
+        </div>
+      </div>
+    {% empty %}
+      <div class="col-12">
+        <div class="empty-state-card">
+          <div class="empty-state-icon"><i class="bi bi-book"></i></div>
+          <h5>No resources found for the selected filter</h5>
+          <p class="text-muted">Explore resources across all competencies.</p>
+        </div>
+      </div>
+    {% endfor %}
+  </div>
+</div>
+{% endblock %}

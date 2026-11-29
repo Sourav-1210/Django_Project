@@ -1,0 +1,101 @@
+﻿{% extends 'base.html' %}
+
+{% block title %}Skills | Nest{% endblock %}
+
+{% block content %}
+<div class="aic-page-bg py-4">
+  <div class="container">
+    <!-- Page Header -->
+    <div class="d-flex flex-wrap justify-content-between align-items-center mb-4 gap-2">
+      <div>
+        <h1 class="fw-semibold text-dark mb-1" style="font-size: 1.5rem; letter-spacing: -0.02em;">Skills</h1>
+        <p class="text-secondary mb-0" style="font-size: 0.875rem;">Curated technical and professional competencies organized by engineering domain.</p>
+      </div>
+      <div class="d-flex gap-2">
+        <a href="{% url 'skills:assessment_list' %}" class="btn btn-sm btn-secondary">
+          <i class="bi bi-check2-circle me-1"></i> Assessments
+        </a>
+        {% if user.is_student %}
+          <a href="{% url 'skills:skill_gap_analysis' %}" class="btn btn-sm btn-primary">
+            <i class="bi bi-compass me-1"></i> My Skill Gap
+          </a>
+        {% endif %}
+      </div>
+    </div>
+
+    <!-- Filter & Search Bar -->
+    <div class="aic-filter-bar mb-4">
+      <form method="get" class="row g-2 align-items-end">
+        <div class="col-12 col-md-5">
+          <label class="form-label small text-secondary mb-1 fw-medium" style="font-size: 0.75rem;">Search Competency</label>
+          <div class="input-group">
+            <span class="input-group-text border-end-0"><i class="bi bi-search"></i></span>
+            <input type="text" name="q" value="{{ search_query }}" class="form-control border-start-0" placeholder="Search competency by name...">
+          </div>
+        </div>
+        <div class="col-12 col-md-4">
+          <label class="form-label small text-secondary mb-1 fw-medium" style="font-size: 0.75rem;">Category</label>
+          <select name="category" class="form-select">
+            <option value="">All Categories</option>
+            {% for val, label in categories %}
+              <option value="{{ val }}" {% if selected_category == val %}selected{% endif %}>{{ label }}</option>
+            {% endfor %}
+          </select>
+        </div>
+        <div class="col-12 col-md-3 d-flex gap-2">
+          <button type="submit" class="btn btn-sm btn-primary flex-grow-1" style="height: 36px;">Filter</button>
+          {% if search_query or selected_category %}
+            <a href="{% url 'skills:skill_list' %}" class="btn btn-sm btn-secondary d-inline-flex align-items-center justify-content-center" style="height: 36px;">Reset</a>
+          {% endif %}
+        </div>
+      </form>
+    </div>
+
+    <!-- Results Count -->
+    <div class="aic-results-row">
+      <span class="aic-results-count">Showing <strong>{{ skills|length }}</strong> competencies</span>
+    </div>
+
+    <!-- Skills Grid -->
+    {% if skills %}
+      <div class="aic-opp-grid mb-4">
+        {% for skill in skills %}
+          <div class="aic-skill-card">
+            <div class="aic-skill-card-body">
+              <div class="d-flex justify-content-between align-items-center gap-2">
+                <span class="aic-skill-category-badge">
+                  {{ skill.get_category_display }}
+                </span>
+                <span class="aic-skill-level-label">Level 1–4</span>
+              </div>
+
+              <h2 class="aic-skill-name">{{ skill.name }}</h2>
+              <p class="aic-skill-desc">
+                {{ skill.description|default:"Industry-standard technical competency evaluated during recruitment and project workflows." }}
+              </p>
+
+              <div class="aic-skill-footer">
+                <a href="{% url 'skills:learning_resources_list' %}?skill={{ skill.slug }}" class="btn btn-sm btn-secondary">
+                  Resources
+                </a>
+                <a href="{% url 'opportunities:opportunity_list' %}?skill={{ skill.slug }}" class="btn btn-sm btn-outline-primary">
+                  Opportunities &rarr;
+                </a>
+              </div>
+            </div>
+          </div>
+        {% endfor %}
+      </div>
+    {% else %}
+      <div class="card border p-5 text-center mb-4" style="background-color: var(--aic-bg-surface); border-radius: var(--radius-md); border-color: var(--aic-border) !important;">
+        <div class="mb-2 text-muted fs-3"><i class="bi bi-diagram-3"></i></div>
+        <h5 class="fw-semibold text-dark">No skills matched your search</h5>
+        <p class="text-secondary small mb-3">Try adjusting your category filter or search keywords.</p>
+        <div>
+          <a href="{% url 'skills:skill_list' %}" class="btn btn-sm btn-secondary">Clear Filters</a>
+        </div>
+      </div>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,53 @@
+{% extends 'base.html' %}
+
+{% block title %}Apply for {{ opportunity.title }}{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+  <div class="row justify-content-center">
+    <div class="col-lg-8">
+      <div class="saas-card p-4 p-md-5">
+        <div class="text-center mb-4">
+          <span class="badge {{ opportunity.get_badge_type_class }} mb-2">{{ opportunity.get_opportunity_type_display }}</span>
+          <h3 class="fw-bold mb-1">Apply for {{ opportunity.title }}</h3>
+          <p class="text-muted small">{{ opportunity.company.name }} &bull; {{ opportunity.location }}</p>
+        </div>
+
+        <!-- Calculated Compatibility Score Alert -->
+        <div class="saas-card p-3 mb-4 bg-light border text-center">
+          <div class="d-flex justify-content-center align-items-center gap-3">
+            <span class="match-score-badge fs-5 {% if match_data.match_percentage >= 75 %}match-high{% elif match_data.match_percentage >= 50 %}match-medium{% else %}match-low{% endif %}">
+              <i class="bi bi-lightning-charge-fill"></i> {{ match_data.match_percentage }}% Compatibility
+            </span>
+            <div class="text-start small">
+              <div class="fw-bold text-dark">Rule-Based Competency Match Score</div>
+              <div class="text-muted">Matched {{ match_data.matched_count }} of {{ match_data.total_required }} requirements.</div>
+            </div>
+          </div>
+          {% if not match_data.cgpa_eligible %}
+            <div class="alert alert-warning py-1 small mt-2 mb-0">
+              <i class="bi bi-exclamation-triangle-fill me-1"></i> Your CGPA ({{ student.cgpa }}) is below the recruiter cutoff ({{ opportunity.min_cgpa }}). Your application will still be submitted with a note.
+            </div>
+          {% endif %}
+        </div>
+
+        <form method="post">
+          {% csrf_token %}
+          <div class="mb-4">
+            <label class="form-label fw-semibold">Cover Note / Statement of Interest</label>
+            {{ form.cover_letter }}
+            <div class="form-text small">Explain your relevant course projects, practical achievements, and eagerness for this specific role.</div>
+          </div>
+
+          <div class="d-flex justify-content-between align-items-center">
+            <a href="{% url 'opportunities:opportunity_detail' pk=opportunity.id %}" class="btn btn-outline-secondary">Cancel</a>
+            <button type="submit" class="btn btn-teal btn-lg px-4 shadow">
+              <i class="bi bi-send me-1"></i> Confirm & Submit Application
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

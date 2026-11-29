@@ -1,0 +1,171 @@
+{% extends 'base.html' %}
+
+{% block title %}Opportunities | Nest{% endblock %}
+
+{% block content %}
+<div class="aic-page-bg py-4">
+  <div class="container">
+    <!-- Page Header -->
+    <div class="d-flex flex-wrap justify-content-between align-items-center mb-4 gap-2">
+      <div>
+        <h1 class="fw-semibold text-dark mb-1" style="font-size: 1.5rem; letter-spacing: -0.02em;">Opportunities</h1>
+        <p class="text-secondary mb-0" style="font-size: 0.875rem;">Campus internships, apprenticeships, and graduate roles with real-time competency matching.</p>
+      </div>
+      {% if user.is_authenticated and user.is_recruiter %}
+        <a href="{% url 'opportunities:post_opportunity' %}" class="btn btn-sm btn-primary">
+          <i class="bi bi-plus me-1"></i> Post Opportunity
+        </a>
+      {% endif %}
+    </div>
+
+    <!-- Search & Filter Bar -->
+    <div class="aic-filter-bar mb-4">
+      <form method="get" class="row g-2 align-items-end">
+        <div class="col-12 col-md-4">
+          <label class="form-label small text-secondary mb-1 fw-medium" style="font-size: 0.75rem;">Keywords</label>
+          <div class="input-group">
+            <span class="input-group-text border-end-0"><i class="bi bi-search"></i></span>
+            <input type="text" name="q" value="{{ search_query }}" class="form-control border-start-0" placeholder="Role, company, skill...">
+          </div>
+        </div>
+        <div class="col-6 col-md-2">
+          <label class="form-label small text-secondary mb-1 fw-medium" style="font-size: 0.75rem;">Type</label>
+          <select name="type" class="form-select">
+            <option value="">All Types</option>
+            {% for val, label in types %}
+              <option value="{{ val }}" {% if selected_type == val %}selected{% endif %}>{{ label }}</option>
+            {% endfor %}
+          </select>
+        </div>
+        <div class="col-6 col-md-2">
+          <label class="form-label small text-secondary mb-1 fw-medium" style="font-size: 0.75rem;">Work Mode</label>
+          <select name="mode" class="form-select">
+            <option value="">All Modes</option>
+            {% for val, label in work_modes %}
+              <option value="{{ val }}" {% if selected_mode == val %}selected{% endif %}>{{ label }}</option>
+            {% endfor %}
+          </select>
+        </div>
+        <div class="col-12 col-md-2">
+          <label class="form-label small text-secondary mb-1 fw-medium" style="font-size: 0.75rem;">Location</label>
+          <input type="text" name="location" value="{{ location_query }}" class="form-control" placeholder="City or Remote">
+        </div>
+        <div class="col-12 col-md-2 d-flex gap-2">
+          <button type="submit" class="btn btn-sm btn-primary flex-grow-1" style="height: 36px;">Filter</button>
+          {% if search_query or selected_type or selected_mode or location_query or selected_skill %}
+            <a href="{% url 'opportunities:opportunity_list' %}" class="btn btn-sm btn-secondary d-inline-flex align-items-center justify-content-center" style="height: 36px;">Reset</a>
+          {% endif %}
+        </div>
+      </form>
+    </div>
+
+    <!-- Results Count & Sorting Header -->
+    <div class="aic-results-row">
+      <span class="aic-results-count">Showing <strong>{{ opportunities|length }}</strong> opportunities</span>
+      {% if user.is_authenticated and user.is_student %}
+        <div class="aic-sort-group">
+          <a href="?sort=match{% if search_query %}&q={{ search_query }}{% endif %}{% if selected_type %}&type={{ selected_type }}{% endif %}{% if selected_mode %}&mode={{ selected_mode }}{% endif %}{% if location_query %}&location={{ location_query }}{% endif %}" class="aic-sort-btn {% if sort_by == 'match' %}active{% endif %}">
+            Highest Match %
+          </a>
+          <a href="?sort=latest{% if search_query %}&q={{ search_query }}{% endif %}{% if selected_type %}&type={{ selected_type }}{% endif %}{% if selected_mode %}&mode={{ selected_mode }}{% endif %}{% if location_query %}&location={{ location_query }}{% endif %}" class="aic-sort-btn {% if sort_by != 'match' %}active{% endif %}">
+            Latest Posted
+          </a>
+        </div>
+      {% endif %}
+    </div>
+
+    <!-- Opportunities List Grid -->
+    {% if opportunities %}
+      <div class="aic-opp-grid mb-4">
+        {% for item in opportunities %}
+          {% with opp=item.opportunity %}
+            <div class="aic-opp-card">
+              <div class="aic-opp-card-body">
+                <!-- Header Badges -->
+                <div class="d-flex justify-content-between align-items-start gap-2 mb-1">
+                  <span class="aic-opp-type-badge" title="{{ opp.get_opportunity_type_display }}">{{ opp.get_opportunity_type_display }}</span>
+                  {% if item.match_percentage is not None %}
+                    <span class="aic-match-pill {% if item.match_percentage >= 75 %}high{% elif item.match_percentage >= 50 %}medium{% else %}low{% endif %}">
+                      {{ item.match_percentage }}% Match
+                    </span>
+                  {% else %}
+                    <span class="aic-opp-type-badge">{{ opp.get_work_mode_display }}</span>
+                  {% endif %}
+                </div>
+
+                <!-- Title & Company -->
+                <h2 class="aic-opp-title">
+                  <a href="{% url 'opportunities:opportunity_detail' pk=opp.id %}">
+                    {{ opp.title }}
+                  </a>
+                </h2>
+                <div class="aic-opp-meta">
+                  <span class="company-name">{{ opp.company.name }}</span>
+                  <span>&bull;</span>
+                  <span>{{ opp.location }}</span>
+                </div>
+
+                <!-- Match Breakdown Highlights for Students -->
+                {% if item.match_percentage is not None %}
+                  <div class="aic-skill-match-box">
+                    <div class="d-flex justify-content-between align-items-center mb-1">
+                      <span class="text-secondary">Satisfied Skills</span>
+                      <span class="fw-semibold text-dark">{{ item.matched_count }} / {{ item.total_required }}</span>
+                    </div>
+                    {% if item.missing_skills %}
+                      <div class="d-flex flex-wrap align-items-center gap-1 mt-1">
+                        <span class="text-danger fw-medium" style="font-size: 0.72rem;">Missing:</span>
+                        {% for ms in item.missing_skills|slice:":2" %}
+                          <span class="aic-missing-tag">{{ ms.name }}</span>
+                        {% endfor %}
+                        {% if item.missing_skills|length > 2 %}
+                          <span class="text-muted" style="font-size: 0.72rem;">+{{ item.missing_skills|length|add:"-2" }} more</span>
+                        {% endif %}
+                      </div>
+                    {% else %}
+                      <div class="fw-medium mt-1" style="color: var(--color-success); font-size: 0.75rem;">
+                        <i class="bi bi-check-circle-fill me-1"></i> Full Match
+                      </div>
+                    {% endif %}
+                  </div>
+                {% else %}
+                  <p class="small text-secondary flex-grow-1 mb-3" style="line-height: 1.5; font-size: 0.8125rem;">
+                    {{ opp.description|truncatewords:16 }}
+                  </p>
+                {% endif %}
+
+                <!-- Required Skills Chips -->
+                <div class="aic-skill-tags">
+                  {% for req in opp.required_skills.all|slice:":3" %}
+                    <span class="aic-skill-tag">{{ req.skill.name }}</span>
+                  {% endfor %}
+                </div>
+
+                <!-- Footer Details -->
+                <div class="aic-opp-footer">
+                  <div>
+                    <span class="aic-stipend-label">Stipend / CTC</span>
+                    <span class="aic-stipend-value">{{ opp.formatted_stipend }}</span>
+                  </div>
+                  <a href="{% url 'opportunities:opportunity_detail' pk=opp.id %}" class="btn btn-sm btn-outline-primary">
+                    View Role &rarr;
+                  </a>
+                </div>
+              </div>
+            </div>
+          {% endwith %}
+        {% endfor %}
+      </div>
+    {% else %}
+      <div class="card border p-5 text-center mb-4" style="background-color: var(--aic-bg-surface); border-radius: var(--radius-md); border-color: var(--aic-border) !important;">
+        <div class="text-muted mb-2 fs-3"><i class="bi bi-briefcase"></i></div>
+        <h5 class="fw-semibold text-dark">No opportunities found</h5>
+        <p class="text-secondary small mb-3">Try adjusting your filters or search keywords.</p>
+        <div>
+          <a href="{% url 'opportunities:opportunity_list' %}" class="btn btn-sm btn-secondary">Clear Filters</a>
+        </div>
+      </div>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}

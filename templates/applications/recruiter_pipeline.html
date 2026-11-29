@@ -1,0 +1,431 @@
+﻿{% extends 'base.html' %}
+
+{% block title %}Candidate Pipeline & Application Tracking | Nest{% endblock %}
+
+{% block content %}
+<div class="dashboard-workspace py-4">
+  <div class="container-fluid px-lg-4 px-xl-5">
+    
+    <!-- Breadcrumb -->
+    <nav aria-label="breadcrumb" class="mb-3">
+      <ol class="breadcrumb small">
+        <li class="breadcrumb-item"><a href="{% url 'core:home' %}" class="text-secondary"><i class="bi bi-house-door me-1"></i>Home</a></li>
+        <li class="breadcrumb-item"><a href="{% url 'accounts:recruiter_dashboard' %}" class="text-secondary">Recruiter Workspace</a></li>
+        <li class="breadcrumb-item active text-dark fw-semibold" aria-current="page">Candidate Pipeline</li>
+      </ol>
+    </nav>
+
+    <div class="row g-4">
+      
+      <!-- ====================================================================
+           LEFT COLUMN: RECRUITER SIDEBAR
+           ==================================================================== -->
+      <aside class="col-12 col-md-4 col-lg-3 col-xl-2">
+        {% include 'includes/recruiter_sidebar.html' %}
+      </aside>
+
+      <!-- ====================================================================
+           RIGHT COLUMN: PIPELINE WORKSPACE
+           ==================================================================== -->
+      <main class="col-12 col-md-8 col-lg-9 col-xl-10">
+        
+        <!-- Header Banner -->
+        <div class="saas-card p-4 mb-4 border bg-white">
+          <div class="row align-items-center g-3">
+            <div class="col-lg-7">
+              <h3 class="fw-bold mb-1 text-dark">Candidate Recruitment Pipeline</h3>
+              <p class="text-secondary small mb-0">Multi-stage applicant tracking, interview scheduling, and deterministic competency ranking</p>
+            </div>
+            <div class="col-lg-5 text-lg-end d-flex flex-wrap gap-2 justify-content-lg-end">
+              <a href="{% url 'accounts:candidate_discovery' %}" class="btn btn-outline-teal btn-sm">
+                <i class="bi bi-search me-1"></i> Talent Discovery
+              </a>
+              <a href="{% url 'opportunities:post_opportunity' %}" class="btn btn-teal btn-sm">
+                <i class="bi bi-plus-circle me-1"></i> Post New Opening
+              </a>
+            </div>
+          </div>
+        </div>
+
+        <!-- Filter & Search Controls Bar -->
+        <div class="saas-card p-4 mb-4 border">
+          <form method="get" class="row g-3 align-items-end">
+            {% if selected_status %}
+              <input type="hidden" name="status" value="{{ selected_status }}">
+            {% endif %}
+
+            <!-- Opportunity Filter -->
+            <div class="col-12 col-md-5">
+              <label class="form-label small fw-semibold text-secondary">Filter by Opportunity</label>
+              <select name="opportunity" class="form-select" onchange="this.form.submit()">
+                <option value="">All Published Opportunities ({{ opportunities.count }})</option>
+                {% for opp in opportunities %}
+                  <option value="{{ opp.id }}" {% if selected_opportunity == opp.id %}selected{% endif %}>
+                    {{ opp.title }} ({{ opp.location }})
+                  </option>
+                {% endfor %}
+              </select>
+            </div>
+
+            <!-- Search Query -->
+            <div class="col-12 col-md-5">
+              <label class="form-label small fw-semibold text-secondary">Search Candidate</label>
+              <div class="input-group">
+                <span class="input-group-text bg-white border-end-0"><i class="bi bi-search text-muted"></i></span>
+                <input type="text" name="q" class="form-control border-start-0" placeholder="Search by name, roll number, college..." value="{{ search_query }}">
+              </div>
+            </div>
+
+            <!-- Action Buttons -->
+            <div class="col-12 col-md-2 d-flex gap-2">
+              <button type="submit" class="btn btn-teal w-100 btn-sm">
+                <i class="bi bi-funnel me-1"></i> Apply
+              </button>
+              <a href="{% url 'applications:recruiter_pipeline' %}" class="btn btn-outline-secondary btn-sm" title="Clear Filters">
+                <i class="bi bi-x-lg"></i>
+              </a>
+            </div>
+          </form>
+
+          <!-- Stage Tabs Navigation Strip -->
+          <div class="d-flex align-items-center gap-2 mt-4 pt-3 border-top flex-wrap">
+            <span class="small fw-bold text-dark me-2">Recruitment Stage:</span>
+            
+            <a href="?{% if selected_opportunity %}opportunity={{ selected_opportunity }}&{% endif %}{% if search_query %}q={{ search_query }}{% endif %}" 
+               class="btn btn-xs {% if not selected_status %}btn-teal{% else %}btn-outline-secondary{% endif %} btn-sm position-relative">
+              All Stages <span class="badge bg-white text-dark ms-1">{{ stage_counts.ALL }}</span>
+            </a>
+
+            <a href="?status=APPLIED{% if selected_opportunity %}&opportunity={{ selected_opportunity }}{% endif %}{% if search_query %}&q={{ search_query }}{% endif %}" 
+               class="btn btn-xs {% if selected_status == 'APPLIED' %}btn-teal{% else %}btn-outline-secondary{% endif %} btn-sm">
+              Applied <span class="badge bg-light text-dark border ms-1">{{ stage_counts.APPLIED }}</span>
+            </a>
+
+            <a href="?status=UNDER_REVIEW{% if selected_opportunity %}&opportunity={{ selected_opportunity }}{% endif %}{% if search_query %}&q={{ search_query }}{% endif %}" 
+               class="btn btn-xs {% if selected_status == 'UNDER_REVIEW' %}btn-teal{% else %}btn-outline-secondary{% endif %} btn-sm">
+              Under Review <span class="badge bg-light text-dark border ms-1">{{ stage_counts.UNDER_REVIEW }}</span>
+            </a>
+
+            <a href="?status=SHORTLISTED{% if selected_opportunity %}&opportunity={{ selected_opportunity }}{% endif %}{% if search_query %}&q={{ search_query }}{% endif %}" 
+               class="btn btn-xs {% if selected_status == 'SHORTLISTED' %}btn-teal{% else %}btn-outline-secondary{% endif %} btn-sm">
+              Shortlisted <span class="badge bg-light text-dark border ms-1">{{ stage_counts.SHORTLISTED }}</span>
+            </a>
+
+            <a href="?status=INTERVIEW{% if selected_opportunity %}&opportunity={{ selected_opportunity }}{% endif %}{% if search_query %}&q={{ search_query }}{% endif %}" 
+               class="btn btn-xs {% if selected_status == 'INTERVIEW' %}btn-teal{% else %}btn-outline-secondary{% endif %} btn-sm">
+              Interview <span class="badge bg-light text-dark border ms-1">{{ stage_counts.INTERVIEW }}</span>
+            </a>
+
+            <a href="?status=ACCEPTED{% if selected_opportunity %}&opportunity={{ selected_opportunity }}{% endif %}{% if search_query %}&q={{ search_query }}{% endif %}" 
+               class="btn btn-xs {% if selected_status == 'ACCEPTED' %}btn-teal{% else %}btn-outline-secondary{% endif %} btn-sm">
+              Offers / Placed <span class="badge bg-light text-dark border ms-1">{{ stage_counts.ACCEPTED }}</span>
+            </a>
+
+            <a href="?status=REJECTED{% if selected_opportunity %}&opportunity={{ selected_opportunity }}{% endif %}{% if search_query %}&q={{ search_query }}{% endif %}" 
+               class="btn btn-xs {% if selected_status == 'REJECTED' %}btn-teal{% else %}btn-outline-secondary{% endif %} btn-sm">
+              Archived / Rejected <span class="badge bg-light text-dark border ms-1">{{ stage_counts.REJECTED }}</span>
+            </a>
+          </div>
+        </div>
+
+        <!-- Pipeline Candidates Table -->
+        <div class="saas-card p-4 border mb-4">
+          <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0">
+              <thead class="table-light small">
+                <tr>
+                  <th scope="col" style="min-width: 220px;">Candidate Profile</th>
+                  <th scope="col">Academic Credentials</th>
+                  <th scope="col">Applied Role</th>
+                  <th scope="col">Match Score</th>
+                  <th scope="col">Stage</th>
+                  <th scope="col">Applied Date</th>
+                  <th scope="col" class="text-end" style="min-width: 160px;">Manage</th>
+                </tr>
+              </thead>
+              <tbody>
+                {% for app in page_obj %}
+                  {% with student=app.student %}
+                    <tr>
+                      <!-- Candidate Details -->
+                      <td>
+                        <div class="d-flex align-items-center gap-2">
+                          <div class="rounded-circle text-white d-flex align-items-center justify-content-center fw-bold small flex-shrink-0" style="width: 36px; height: 36px; background-color: var(--color-teal-accent, #0D9488);">
+                            {{ student.full_name|slice:":1" }}
+                          </div>
+                          <div>
+                            {% if student.is_portfolio_public %}
+                              <a href="{% url 'accounts:public_portfolio' username=student.user.username %}" class="fw-bold text-dark text-decoration-none" target="_blank">
+                                {{ student.full_name }} <i class="bi bi-box-arrow-up-right small text-muted"></i>
+                              </a>
+                            {% else %}
+                              <span class="fw-bold text-dark">{{ student.full_name }}</span>
+                              <span class="badge bg-light text-muted border small" style="font-size: 0.65rem;">Private</span>
+                            {% endif %}
+                            <div class="small text-muted">{{ student.roll_number|default:student.degree }}</div>
+                          </div>
+                        </div>
+                      </td>
+
+                      <!-- College & Degree -->
+                      <td>
+                        <div class="small fw-semibold text-dark">{{ student.institution.name|default:"College" }}</div>
+                        <div class="small text-muted">{{ student.degree }} &bull; {{ student.branch }}</div>
+                        <div class="small text-secondary">Batch {{ student.graduation_year }}</div>
+                      </td>
+
+                      <!-- Role -->
+                      <td>
+                        <a href="{% url 'opportunities:opportunity_detail' pk=app.opportunity.id %}" class="fw-semibold text-dark text-decoration-none small">
+                          {{ app.opportunity.title }}
+                        </a>
+                        <div>
+                          <span class="badge {{ app.opportunity.get_badge_type_class }}" style="font-size: 0.7rem;">{{ app.opportunity.get_opportunity_type_display }}</span>
+                        </div>
+                      </td>
+
+                      <!-- Deterministic Match Score -->
+                      <td>
+                        {% if app.compatibility_score is not None %}
+                          <span class="match-score-badge fs-6 {% if app.compatibility_score >= 75 %}match-high{% elif app.compatibility_score >= 50 %}match-medium{% else %}match-low{% endif %}">
+                            <i class="bi bi-lightning-charge-fill"></i> {{ app.compatibility_score }}%
+                          </span>
+                          {% if app.match_breakdown_cached %}
+                            <button type="button" class="btn btn-xs btn-link text-teal p-0 d-block small mt-1" data-bs-toggle="modal" data-bs-target="#explainPipelineModal_{{ app.id }}">
+                              View Breakdown
+                            </button>
+                          {% endif %}
+                        {% else %}
+                          <span class="badge bg-light text-muted border">Pending</span>
+                        {% endif %}
+                      </td>
+
+                      <!-- Status Badge & Note Indicators -->
+                      <td>
+                        <span class="badge {{ app.get_status_badge_class }}">{{ app.get_status_display }}</span>
+                        {% if app.interview_details %}
+                          <div class="small text-info mt-1" title="{{ app.interview_details }}">
+                            <i class="bi bi-calendar-event me-1"></i> Interview Set
+                          </div>
+                        {% endif %}
+                        {% if app.recruiter_notes %}
+                          <div class="small text-muted mt-1" title="{{ app.recruiter_notes }}">
+                            <i class="bi bi-chat-left-text me-1"></i> Has Notes
+                          </div>
+                        {% endif %}
+                      </td>
+
+                      <!-- Date -->
+                      <td class="small text-muted">{{ app.applied_at|date:"d M Y" }}</td>
+
+                      <!-- Actions -->
+                      <td class="text-end">
+                        <div class="btn-group btn-group-sm">
+                          <!-- Resume Download Link (Strictly authorized because student applied) -->
+                          {% if student.has_resume %}
+                            <a href="{% url 'accounts:serve_student_resume' username=student.user.username %}" class="btn btn-outline-teal" title="Download Official Resume">
+                              <i class="bi bi-file-earmark-pdf"></i> Resume
+                            </a>
+                          {% endif %}
+                          
+                          <button type="button" class="btn btn-outline-primary" data-bs-toggle="modal" data-bs-target="#pipelineStatusModal_{{ app.id }}" title="Update Candidate Stage">
+                            <i class="bi bi-sliders"></i> Stage
+                          </button>
+                        </div>
+
+                        <!-- Modal: Candidate Status & Notes -->
+                        <div class="modal fade text-start" id="pipelineStatusModal_{{ app.id }}" tabindex="-1">
+                          <div class="modal-dialog">
+                            <div class="modal-content">
+                              <form method="post" action="{% url 'applications:update_application_status' application_id=app.id %}">
+                                {% csrf_token %}
+                                <div class="modal-header">
+                                  <h5 class="modal-title fw-bold">Update Pipeline Stage: {{ student.full_name }}</h5>
+                                  <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                                </div>
+                                <div class="modal-body">
+                                  <div class="mb-3">
+                                    <label class="form-label fw-semibold">Role Opening</label>
+                                    <input type="text" class="form-control" value="{{ app.opportunity.title }} ({{ app.opportunity.company.name }})" disabled>
+                                  </div>
+
+                                  <div class="mb-3">
+                                    <label class="form-label fw-semibold">Application Stage <span class="text-danger">*</span></label>
+                                    {% if app.status == 'ACCEPTED' %}
+                                      <div class="alert alert-success py-2 small mb-2">
+                                        <i class="bi bi-check-circle-fill me-1"></i> Candidate has accepted offer / placed. Cannot be reverted backwards.
+                                      </div>
+                                      <select class="form-select" disabled>
+                                        <option selected>Offer Extended / Selected</option>
+                                      </select>
+                                      <input type="hidden" name="status" value="ACCEPTED">
+                                    {% elif app.status == 'REJECTED' %}
+                                      <div class="alert alert-secondary py-2 small mb-2">
+                                        <i class="bi bi-archive-fill me-1"></i> Application is closed / not selected. Cannot be arbitrarily reopened.
+                                      </div>
+                                      <select class="form-select" disabled>
+                                        <option selected>Not Selected</option>
+                                      </select>
+                                      <input type="hidden" name="status" value="REJECTED">
+                                    {% else %}
+                                      <select name="status" class="form-select" required>
+                                        {% for val, label in statuses %}
+                                          <option value="{{ val }}" {% if app.status == val %}selected{% endif %}>{{ label }}</option>
+                                        {% endfor %}
+                                      </select>
+                                    {% endif %}
+                                  </div>
+
+                                  <div class="mb-3">
+                                    <label class="form-label fw-semibold">Interview Schedule / Video Meeting Link</label>
+                                    <textarea name="interview_details" class="form-control" rows="2" placeholder="e.g. Technical Assessment on 28th Nov, 11:00 AM via Google Meet: meet.google.com/abc-def">{{ app.interview_details }}</textarea>
+                                    <small class="text-muted">Visible to the student candidate in their placement workspace.</small>
+                                  </div>
+
+                                  <div class="mb-3">
+                                    <label class="form-label fw-semibold">Internal Screening Notes</label>
+                                    <textarea name="recruiter_notes" class="form-control" rows="2" placeholder="Private notes for corporate hiring team...">{{ app.recruiter_notes }}</textarea>
+                                    <small class="text-muted">Confidential: not visible to student candidates.</small>
+                                  </div>
+                                </div>
+                                <div class="modal-footer">
+                                  <button type="button" class="btn btn-outline-secondary btn-sm" data-bs-dismiss="modal">Cancel</button>
+                                  <button type="submit" class="btn btn-teal btn-sm">Update Application Stage</button>
+                                </div>
+                              </form>
+                            </div>
+                          </div>
+                        </div>
+
+                        <!-- Modal: Cached Deterministic Match Breakdown -->
+                        {% if app.match_breakdown_cached %}
+                          <div class="modal fade text-start" id="explainPipelineModal_{{ app.id }}" tabindex="-1">
+                            <div class="modal-dialog modal-lg">
+                              <div class="modal-content">
+                                <div class="modal-header bg-light">
+                                  <h5 class="modal-title fw-bold">
+                                    <i class="bi bi-lightning-charge-fill text-teal me-1" style="color: var(--color-teal-accent, #0D9488);"></i>
+                                    Compatibility Breakdown: {{ student.full_name }} ({{ app.compatibility_score }}%)
+                                  </h5>
+                                  <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                                </div>
+                                <div class="modal-body">
+                                  <div class="alert alert-info py-2 small mb-3">
+                                    <strong>Deterministic Matching Logic:</strong><br>
+                                    {{ app.match_breakdown_cached.explanation }}
+                                  </div>
+
+                                  {% if app.match_breakdown_cached.matched_skills %}
+                                    <h6 class="fw-bold mb-2 text-success"><i class="bi bi-check-circle-fill me-1"></i> Satisfied Competencies:</h6>
+                                    <div class="table-responsive mb-3">
+                                      <table class="table table-sm table-bordered align-middle small">
+                                        <thead class="table-light">
+                                          <tr>
+                                            <th>Skill</th>
+                                            <th>Student Level</th>
+                                            <th>Required Level</th>
+                                            <th>Satisfaction</th>
+                                            <th>Weight</th>
+                                          </tr>
+                                        </thead>
+                                        <tbody>
+                                          {% for m in app.match_breakdown_cached.matched_skills %}
+                                            <tr>
+                                              <td><strong>{{ m.name }}</strong></td>
+                                              <td>Level {{ m.student_level }}/4 ({{ m.student_label }})</td>
+                                              <td>Level {{ m.required_level }}/4</td>
+                                              <td><span class="badge bg-success">{{ m.satisfaction_pct }}%</span></td>
+                                              <td>{{ m.weight }}</td>
+                                            </tr>
+                                          {% endfor %}
+                                        </tbody>
+                                      </table>
+                                    </div>
+                                  {% endif %}
+
+                                  {% if app.match_breakdown_cached.missing_skills %}
+                                    <h6 class="fw-bold mb-2 text-danger"><i class="bi bi-exclamation-triangle-fill me-1"></i> Skill Deficits:</h6>
+                                    <div class="d-flex flex-wrap gap-2 mb-3">
+                                      {% for gap in app.match_breakdown_cached.missing_skills %}
+                                        <span class="badge bg-danger bg-opacity-10 text-danger border border-danger p-2">
+                                          {{ gap.name }} (Weight: {{ gap.weight }})
+                                        </span>
+                                      {% endfor %}
+                                    </div>
+                                  {% endif %}
+
+                                  {% if app.cover_letter %}
+                                    <h6 class="fw-bold mb-1">Candidate Statement:</h6>
+                                    <div class="p-3 bg-light rounded small border">
+                                      {{ app.cover_letter }}
+                                    </div>
+                                  {% endif %}
+                                </div>
+                                <div class="modal-footer">
+                                  {% if student.has_resume %}
+                                    <a href="{% url 'accounts:serve_student_resume' username=student.user.username %}" class="btn btn-outline-teal btn-sm">
+                                      <i class="bi bi-download me-1"></i> Download Resume
+                                    </a>
+                                  {% endif %}
+                                  <button type="button" class="btn btn-secondary btn-sm" data-bs-dismiss="modal">Close</button>
+                                </div>
+                              </div>
+                            </div>
+                          </div>
+                        {% endif %}
+
+                      </td>
+                    </tr>
+                  {% endwith %}
+                {% empty %}
+                  <tr>
+                    <td colspan="7" class="text-center py-5 text-muted">
+                      <i class="bi bi-people fs-2 d-block mb-2 text-secondary opacity-50"></i>
+                      No candidate applications found in this stage.
+                    </td>
+                  </tr>
+                {% endfor %}
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- Pagination -->
+        {% if page_obj.has_other_pages %}
+          <nav aria-label="Pipeline Pagination" class="d-flex justify-content-center">
+            <ul class="pagination pagination-sm">
+              {% if page_obj.has_previous %}
+                <li class="page-item">
+                  <a class="page-link" href="?page={{ page_obj.previous_page_number }}&opportunity={{ selected_opportunity }}&status={{ selected_status }}&q={{ search_query }}">&laquo; Previous</a>
+                </li>
+              {% else %}
+                <li class="page-item disabled"><span class="page-link">&laquo; Previous</span></li>
+              {% endif %}
+
+              {% for num in page_obj.paginator.page_range %}
+                {% if page_obj.number == num %}
+                  <li class="page-item active"><span class="page-link bg-teal border-teal">{{ num }}</span></li>
+                {% elif num > page_obj.number|add:'-3' and num < page_obj.number|add:'3' %}
+                  <li class="page-item">
+                    <a class="page-link" href="?page={{ num }}&opportunity={{ selected_opportunity }}&status={{ selected_status }}&q={{ search_query }}">{{ num }}</a>
+                  </li>
+                {% endif %}
+              {% endfor %}
+
+              {% if page_obj.has_next %}
+                <li class="page-item">
+                  <a class="page-link" href="?page={{ page_obj.next_page_number }}&opportunity={{ selected_opportunity }}&status={{ selected_status }}&q={{ search_query }}">Next &raquo;</a>
+                </li>
+              {% else %}
+                <li class="page-item disabled"><span class="page-link">Next &raquo;</span></li>
+              {% endif %}
+            </ul>
+          </nav>
+        {% endif %}
+
+      </main>
+
+    </div>
+  </div>
+</div>
+{% endblock %}

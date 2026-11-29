@@ -1,0 +1,42 @@
+{% extends 'base.html' %}
+
+{% block title %}Edit Faculty Profile{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+  <div class="row justify-content-center">
+    <div class="col-lg-6">
+      <div class="saas-card p-4 p-md-5">
+        <h4 class="fw-bold mb-3 border-bottom pb-2">Edit Faculty Academic Profile</h4>
+        <form method="post">
+          {% csrf_token %}
+          <div class="mb-3">
+            <label class="form-label fw-semibold">Affiliated Institution</label>
+            <input type="text" class="form-control" value="{{ faculty.institution.name }}" disabled>
+          </div>
+          <div class="mb-3">
+            <label class="form-label fw-semibold">Academic Department</label>
+            <input type="text" name="department" class="form-control" value="{{ faculty.department }}" required>
+          </div>
+          <div class="mb-3">
+            <label class="form-label fw-semibold">Faculty Designation</label>
+            <input type="text" name="designation" class="form-control" value="{{ faculty.designation }}" required>
+          </div>
+          <div class="mb-3">
+            <label class="form-label fw-semibold">Specialization / Domain</label>
+            <input type="text" name="specialization" class="form-control" value="{{ faculty.specialization }}" placeholder="e.g. Distributed Cloud Systems">
+          </div>
+          <div class="mb-4">
+            <label class="form-label fw-semibold">Key Research Areas</label>
+            <textarea name="research_areas" class="form-control" rows="3">{{ faculty.research_areas }}</textarea>
+          </div>
+          <div class="d-flex justify-content-between align-items-center">
+            <a href="{% url 'accounts:faculty_dashboard' %}" class="btn btn-outline-secondary">Cancel</a>
+            <button type="submit" class="btn btn-teal">Save Faculty Profile</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

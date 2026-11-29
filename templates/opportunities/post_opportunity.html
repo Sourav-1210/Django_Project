@@ -1,0 +1,198 @@
+{% extends 'base.html' %}
+
+{% block title %}Post New Opportunity | Recruiter Portal{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+  <div class="row justify-content-center">
+    <div class="col-lg-10">
+      <div class="saas-card p-4 p-md-5">
+        <div class="d-flex justify-content-between align-items-center mb-4 border-bottom pb-3">
+          <div>
+            <span class="badge bg-teal bg-opacity-10 text-teal px-3 py-2 rounded-pill fw-semibold mb-2" style="color: var(--accent-teal);">
+              Recruitment Engine
+            </span>
+            <h3 class="fw-bold mb-0">Publish New Opportunity</h3>
+            <p class="text-muted small mb-0">Specify role prerequisites, eligibility parameters, and weighted competencies</p>
+          </div>
+          <a href="{% url 'accounts:recruiter_dashboard' %}" class="btn btn-outline-secondary btn-sm">&larr; Back to Dashboard</a>
+        </div>
+
+        <form method="post">
+          {% csrf_token %}
+
+          {% if form.non_field_errors %}
+            <div class="alert alert-danger">{{ form.non_field_errors }}</div>
+          {% endif %}
+
+          <div class="row g-3 mb-3">
+            <div class="col-md-8">
+              <label class="form-label fw-semibold">Opportunity Title *</label>
+              {{ form.title }}
+            </div>
+            <div class="col-md-4">
+              <label class="form-label fw-semibold">Opportunity Type *</label>
+              {{ form.opportunity_type }}
+            </div>
+          </div>
+
+          <div class="row g-3 mb-3">
+            <div class="col-md-4">
+              <label class="form-label fw-semibold">Work Mode *</label>
+              {{ form.work_mode }}
+            </div>
+            <div class="col-md-4">
+              <label class="form-label fw-semibold">Job Location *</label>
+              {{ form.location }}
+            </div>
+            <div class="col-md-4">
+              <label class="form-label fw-semibold">Application Deadline *</label>
+              {{ form.deadline }}
+            </div>
+          </div>
+
+          <div class="row g-3 mb-3">
+            <div class="col-md-4">
+              <label class="form-label fw-semibold">Stipend / CTC Amount *</label>
+              {{ form.stipend_amount }}
+            </div>
+            <div class="col-md-4">
+              <label class="form-label fw-semibold">Stipend Unit *</label>
+              {{ form.stipend_type }}
+            </div>
+            <div class="col-md-2">
+              <label class="form-label fw-semibold">Duration (Mo)</label>
+              {{ form.duration_months }}
+            </div>
+            <div class="col-md-2">
+              <label class="form-label fw-semibold">Openings</label>
+              {{ form.openings }}
+            </div>
+          </div>
+
+          <div class="row g-3 mb-4">
+            <div class="col-md-4">
+              <label class="form-label fw-semibold">Minimum CGPA Cutoff</label>
+              {{ form.min_cgpa }}
+            </div>
+            <div class="col-md-4">
+              <label class="form-label fw-semibold">Allowed Degrees</label>
+              {{ form.allowed_degrees }}
+            </div>
+            <div class="col-md-4">
+              <label class="form-label fw-semibold">Eligible Batches</label>
+              {{ form.allowed_batches }}
+            </div>
+          </div>
+
+          <!-- Description & Responsibilities -->
+          <div class="mb-3">
+            <label class="form-label fw-semibold">Detailed Job Description *</label>
+            {{ form.description }}
+          </div>
+
+          <div class="mb-3">
+            <label class="form-label fw-semibold">Key Responsibilities & Deliverables</label>
+            {{ form.responsibilities }}
+          </div>
+
+          <div class="mb-4">
+            <label class="form-label fw-semibold">Additional Eligibility Prerequisites</label>
+            {{ form.eligibility_criteria }}
+          </div>
+
+          <!-- Dynamic Skill Requirements Specification Section -->
+          <div class="p-4 bg-light rounded border mb-4">
+            <div class="d-flex justify-content-between align-items-center mb-3">
+              <div>
+                <h5 class="fw-bold mb-0 text-dark"><i class="bi bi-sliders text-teal me-2" style="color: var(--accent-teal);"></i> Competency Weighting Engine</h5>
+                <small class="text-muted">Define the required skills, minimum competency thresholds, and importance weights</small>
+              </div>
+              <button type="button" class="btn btn-sm btn-teal" id="add-skill-row-btn">
+                <i class="bi bi-plus-lg me-1"></i> Add Required Skill
+              </button>
+            </div>
+
+            <div id="skill-rows-container">
+              <!-- Default Initial Skill Row -->
+              <div class="row g-2 align-items-center skill-requirement-row mb-2 p-2 bg-white rounded border">
+                <div class="col-md-4">
+                  <label class="small fw-semibold text-muted d-block">Competency / Skill</label>
+                  <select name="skill_id[]" class="form-select form-select-sm" required>
+                    <option value="">Select Skill...</option>
+                    {% for sk in all_skills %}
+                      <option value="{{ sk.id }}">{{ sk.name }} ({{ sk.get_category_display }})</option>
+                    {% endfor %}
+                  </select>
+                </div>
+                <div class="col-md-3">
+                  <label class="small fw-semibold text-muted d-block">Min Proficiency</label>
+                  <select name="min_proficiency[]" class="form-select form-select-sm">
+                    <option value="1">Beginner (1/4)</option>
+                    <option value="2" selected>Intermediate (2/4)</option>
+                    <option value="3">Advanced (3/4)</option>
+                    <option value="4">Expert (4/4)</option>
+                  </select>
+                </div>
+                <div class="col-md-3">
+                  <label class="small fw-semibold text-muted d-block">Importance Weight</label>
+                  <select name="weight[]" class="form-select form-select-sm">
+                    <option value="2.0">Critical (Must Have - 2.0x)</option>
+                    <option value="1.5">High Importance (1.5x)</option>
+                    <option value="1.0" selected>Medium Importance (1.0x)</option>
+                    <option value="0.5">Nice to Have (0.5x)</option>
+                  </select>
+                </div>
+                <div class="col-md-2 text-end pt-3">
+                  <button type="button" class="btn btn-outline-danger btn-sm remove-skill-row-btn" title="Remove">
+                    <i class="bi bi-trash"></i>
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Template for adding skill rows via JavaScript -->
+          <template id="skill-row-template">
+            <div class="row g-2 align-items-center skill-requirement-row mb-2 p-2 bg-white rounded border">
+              <div class="col-md-4">
+                <select name="skill_id[]" class="form-select form-select-sm" required>
+                  <option value="">Select Skill...</option>
+                  {% for sk in all_skills %}
+                    <option value="{{ sk.id }}">{{ sk.name }} ({{ sk.get_category_display }})</option>
+                  {% endfor %}
+                </select>
+              </div>
+              <div class="col-md-3">
+                <select name="min_proficiency[]" class="form-select form-select-sm">
+                  <option value="1">Beginner (1/4)</option>
+                  <option value="2" selected>Intermediate (2/4)</option>
+                  <option value="3">Advanced (3/4)</option>
+                  <option value="4">Expert (4/4)</option>
+                </select>
+              </div>
+              <div class="col-md-3">
+                <select name="weight[]" class="form-select form-select-sm">
+                  <option value="2.0">Critical (Must Have - 2.0x)</option>
+                  <option value="1.5">High Importance (1.5x)</option>
+                  <option value="1.0" selected>Medium Importance (1.0x)</option>
+                  <option value="0.5">Nice to Have (0.5x)</option>
+                </select>
+              </div>
+              <div class="col-md-2 text-end">
+                <button type="button" class="btn btn-outline-danger btn-sm remove-skill-row-btn" title="Remove">
+                  <i class="bi bi-trash"></i>
+                </button>
+              </div>
+            </div>
+          </template>
+
+          <button type="submit" class="btn btn-teal btn-lg w-100 shadow">
+            <i class="bi bi-send-check me-2"></i> Publish Opportunity to Portal
+          </button>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

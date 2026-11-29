@@ -1,0 +1,210 @@
+{% extends 'base.html' %}
+
+{% block title %}Skill Gap Analysis & Recommendations{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+  <div class="d-flex flex-wrap justify-content-between align-items-center mb-4">
+    <div>
+      <h2 class="fw-bold mb-1">Competency & Skill-Gap Analysis</h2>
+      <p class="text-muted small mb-0">Evaluate your assessed proficiencies against real industry opportunity benchmarks</p>
+    </div>
+    <a href="{% url 'skills:assessment_list' %}" class="btn btn-teal">
+      <i class="bi bi-cpu me-1"></i> Take Skill Assessment
+    </a>
+  </div>
+
+  <!-- Target Opportunity Selector -->
+  <div class="saas-card p-4 mb-4">
+    <form method="get" class="row g-3 align-items-center">
+      <div class="col-md-9">
+        <label class="form-label fw-semibold">Benchmark Against Specific Opportunity:</label>
+        <select name="opportunity_id" class="form-select form-select-lg" onchange="this.form.submit()">
+          {% for opp in opportunities %}
+            <option value="{{ opp.id }}" {% if selected_opp and selected_opp.id == opp.id %}selected{% endif %}>
+              {{ opp.title }} @ {{ opp.company.name }} ({{ opp.get_opportunity_type_display }} &bull; {{ opp.location }})
+            </option>
+          {% endfor %}
+        </select>
+      </div>
+      <div class="col-md-3 d-flex align-items-end">
+        <button type="submit" class="btn btn-navy btn-lg w-100">
+          <i class="bi bi-sliders me-1"></i> Recalculate Gap
+        </button>
+      </div>
+    </form>
+  </div>
+
+  {% if selected_opp and match_result %}
+    <!-- Match Score Summary Banner -->
+    <div class="aic-faculty-banner mb-4">
+      <div class="row align-items-center g-4">
+        <div class="col-md-8">
+          <div class="d-flex align-items-center gap-3">
+            <div class="rounded-circle d-flex align-items-center justify-content-center fw-bold fs-2 text-dark bg-white" style="width: 75px; height: 75px; color: var(--nb-black) !important; border: 3px solid var(--nb-yellow);">
+              {{ match_result.match_percentage }}%
+            </div>
+            <div>
+              <span class="badge {{ selected_opp.get_badge_type_class }} mb-1">{{ selected_opp.get_opportunity_type_display }}</span>
+              <h4 class="fw-bold mb-1 text-white">{{ selected_opp.title }}</h4>
+              <p class="mb-0 text-light opacity-90 small">{{ selected_opp.company.name }} &bull; {{ selected_opp.location }}</p>
+            </div>
+          </div>
+          <div class="mt-3 p-3 rounded bg-white bg-opacity-10 border border-white border-opacity-25 small">
+            <i class="bi bi-info-circle-fill text-teal me-1" style="color: var(--accent-teal);"></i>
+            <strong>Explainable Algorithm Breakdown:</strong> {{ match_result.explanation }}
+          </div>
+        </div>
+        <div class="col-md-4 text-md-end">
+          <div class="p-3 rounded bg-white bg-opacity-10 border border-white border-opacity-25 text-center mb-3">
+            <div class="small text-light opacity-75">Academic Eligibility</div>
+            <div class="fw-bold fs-5 mt-1">
+              {% if match_result.cgpa_eligible %}
+                <span class="text-success"><i class="bi bi-check-circle-fill me-1"></i> CGPA Eligible ({{ student.cgpa }} &ge; {{ selected_opp.min_cgpa }})</span>
+              {% else %}
+                <span class="text-warning"><i class="bi bi-exclamation-triangle-fill me-1"></i> Below CGPA Cutoff ({{ student.cgpa }} &lt; {{ selected_opp.min_cgpa }})</span>
+              {% endif %}
+            </div>
+          </div>
+          <a href="{% url 'opportunities:opportunity_detail' pk=selected_opp.id %}" class="btn btn-teal btn-lg w-100">
+            View Job Details & Apply &rarr;
+          </a>
+        </div>
+      </div>
+    </div>
+
+    <!-- Side-by-Side: Matched Skills vs Missing Skills -->
+    <div class="row g-4 mb-4">
+      <!-- Left: Matched Competencies -->
+      <div class="col-lg-6">
+        <div class="saas-card p-4 h-100">
+          <div class="d-flex justify-content-between align-items-center mb-3 pb-2 border-bottom">
+            <h5 class="fw-bold mb-0 text-success"><i class="bi bi-check-circle-fill me-2"></i> Matched Competencies ({{ match_result.matched_skills|length }})</h5>
+            <span class="badge bg-success bg-opacity-10 text-success">Satisfied Requirements</span>
+          </div>
+
+          <div class="d-grid gap-3">
+            {% for m in match_result.matched_skills %}
+              <div class="p-3 bg-light rounded border">
+                <div class="d-flex justify-content-between align-items-start mb-1">
+                  <div>
+                    <span class="fw-bold text-dark">{{ m.name }}</span>
+                    {% if m.has_verified_cred %}
+                      <span class="badge bg-success ms-1" data-bs-toggle="tooltip" title="Institution Verified Credential (+10% Bonus)">
+                        <i class="bi bi-patch-check-fill"></i> Credential Verified
+                      </span>
+                    {% endif %}
+                  </div>
+                  <span class="badge bg-success">{{ m.satisfaction_pct }}% Fit</span>
+                </div>
+
+                <div class="d-flex justify-content-between small text-muted mb-2">
+                  <span>Your Level: <strong>{{ m.student_label }} (Lvl {{ m.student_level }})</strong></span>
+                  <span>Required: <strong>{{ m.required_label }} (Lvl {{ m.required_level }})</strong></span>
+                </div>
+
+                <div class="progress" style="height: 6px;">
+                  <div class="progress-bar bg-teal" style="width: {{ m.satisfaction_pct }}%; background-color: var(--accent-teal);"></div>
+                </div>
+
+                <div class="d-flex justify-content-between small text-muted mt-2">
+                  <span>Importance Weight: {{ m.weight }}</span>
+                  <span class="text-success"><i class="bi bi-check-circle me-1"></i> Satisfied</span>
+                </div>
+              </div>
+            {% empty %}
+              <div class="p-3 text-center text-muted">
+                No matching competencies detected yet. Take assessments to demonstrate your proficiency.
+              </div>
+            {% endfor %}
+          </div>
+        </div>
+      </div>
+
+      <!-- Right: Identified Skill Gaps -->
+      <div class="col-lg-6">
+        <div class="saas-card p-4 h-100">
+          <div class="d-flex justify-content-between align-items-center mb-3 pb-2 border-bottom">
+            <h5 class="fw-bold mb-0 text-danger"><i class="bi bi-exclamation-triangle-fill me-2"></i> Skill Gaps to Bridge ({{ match_result.missing_skills|length }})</h5>
+            <span class="badge bg-danger bg-opacity-10 text-danger">Priority Learning Areas</span>
+          </div>
+
+          <div class="d-grid gap-3">
+            {% for gap in match_result.missing_skills %}
+              <div class="p-3 bg-light rounded border border-danger border-opacity-25">
+                <div class="d-flex justify-content-between align-items-start mb-1">
+                  <div>
+                    <span class="fw-bold text-dark">{{ gap.name }}</span>
+                    {% if gap.is_mandatory %}
+                      <span class="badge bg-danger ms-1">Mandatory</span>
+                    {% endif %}
+                  </div>
+                  <span class="badge {% if gap.weight >= 1.5 %}bg-danger{% else %}bg-warning text-dark{% endif %}">
+                    Weight: {{ gap.weight }}
+                  </span>
+                </div>
+
+                <div class="small text-muted mb-2">
+                  Expected Proficiency: <strong>{{ gap.required_label }} (Level {{ gap.required_level }})</strong>
+                </div>
+
+                <div class="d-flex justify-content-between align-items-center pt-2 border-top">
+                  <span class="small text-muted">Category: {{ gap.category }}</span>
+                  <a href="{% url 'skills:learning_resources_list' %}?skill={{ gap.name|slugify }}" class="btn btn-xs btn-outline-teal btn-sm">
+                    <i class="bi bi-book me-1"></i> Access Roadmap &rarr;
+                  </a>
+                </div>
+              </div>
+            {% empty %}
+              <div class="p-4 text-center text-success">
+                <i class="bi bi-check-circle-fill fs-2"></i>
+                <h6 class="fw-bold mt-2">Zero Skill Gaps!</h6>
+                <p class="small text-muted">You satisfy 100% of the competencies demanded by this opportunity.</p>
+              </div>
+            {% endfor %}
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Suggested Learning Resources for Missing Skills -->
+    {% if match_result.learning_resources %}
+      <div class="saas-card p-4">
+        <div class="d-flex justify-content-between align-items-center mb-3 pb-2 border-bottom">
+          <div>
+            <h5 class="fw-bold mb-0 text-dark"><i class="bi bi-mortarboard-fill text-teal me-2" style="color: var(--accent-teal);"></i> Curated Learning Recommendations for Your Gaps</h5>
+            <small class="text-muted">Targeted courses and tutorials designed to close your skill gaps for this role</small>
+          </div>
+        </div>
+
+        <div class="row g-3">
+          {% for res in match_result.learning_resources %}
+            <div class="col-md-6 col-lg-4">
+              <div class="p-3 bg-light rounded border h-100 d-flex flex-column">
+                <div class="d-flex justify-content-between align-items-start mb-2">
+                  <span class="badge bg-light text-dark border">{{ res.skill.name }}</span>
+                  <span class="badge bg-secondary">{{ res.get_resource_type_display }}</span>
+                </div>
+                <h6 class="fw-bold text-dark mb-1">{{ res.title }}</h6>
+                <div class="small text-muted mb-2">Provider: <strong>{{ res.provider }}</strong> &bull; {{ res.estimated_hours }} hrs</div>
+                <p class="small text-muted flex-grow-1 mb-3">{{ res.description|default:"Curated learning resource for fast skill acquisition." }}</p>
+                <div class="mt-auto pt-2 border-top">
+                  <a href="{{ res.url }}" target="_blank" class="btn btn-sm btn-outline-teal w-100">
+                    Start Learning <i class="bi bi-box-arrow-up-right ms-1"></i>
+                  </a>
+                </div>
+              </div>
+            </div>
+          {% endfor %}
+        </div>
+      </div>
+    {% endif %}
+  {% else %}
+    <div class="empty-state-card">
+      <div class="empty-state-icon"><i class="bi bi-compass"></i></div>
+      <h5>No active opportunities found to benchmark</h5>
+      <p class="text-muted">Opportunities will be listed once posted by industry recruiters.</p>
+    </div>
+  {% endif %}
+</div>
+{% endblock %}

@@ -1,0 +1,96 @@
+{% extends 'base.html' %}
+
+{% block title %}Taking Assessment: {{ assessment.title }}{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+  <div class="row justify-content-center">
+    <div class="col-lg-9">
+      <!-- Quiz Header Sticky Card -->
+      <div class="saas-card p-3 mb-4 sticky-top shadow-sm" style="top: 80px; z-index: 1020; background-color: #ffffff;">
+        <div class="d-flex flex-wrap justify-content-between align-items-center gap-3">
+          <div>
+            <span class="badge bg-light text-dark border">{{ assessment.skill.name }}</span>
+            <h5 class="fw-bold mb-0 text-dark">{{ assessment.title }}</h5>
+          </div>
+          <div class="d-flex align-items-center gap-3">
+            <div class="p-2 px-3 rounded bg-light border text-center">
+              <span class="small text-muted d-block">Time Remaining</span>
+              <span id="quiz-timer" class="fw-bold fs-5 text-teal" data-duration-seconds="{{ assessment.duration_minutes|stringformat:'d' }}00" style="color: var(--accent-teal);">
+                {{ assessment.duration_minutes }}:00
+              </span>
+            </div>
+            <button type="submit" form="assessment-quiz-form" class="btn btn-teal">
+              <i class="bi bi-send-check me-1"></i> Submit Quiz
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Instructions Alert -->
+      <div class="alert alert-info py-2 small mb-4">
+        <i class="bi bi-info-circle-fill me-1"></i> Answer all questions before the timer elapses. Your score automatically calibrates your verified skill level and updates your job match percentages.
+      </div>
+
+      <!-- Quiz Form -->
+      <form method="post" action="{% url 'skills:submit_assessment' pk=assessment.id %}" id="assessment-quiz-form">
+        {% csrf_token %}
+
+        {% for q in questions %}
+          <div class="saas-card p-4 mb-4 border">
+            <div class="d-flex justify-content-between align-items-start mb-3">
+              <span class="badge bg-teal" style="background-color: var(--accent-teal);">Question {{ forloop.counter }} of {{ questions|length }}</span>
+              <span class="text-muted small">{{ q.points }} Point{{ q.points|pluralize }}</span>
+            </div>
+            
+            <h5 class="fw-bold text-dark mb-4 lh-base">{{ q.question_text }}</h5>
+
+            <div class="d-grid gap-2">
+              <!-- Option A -->
+              <label class="p-3 rounded border bg-light d-flex align-items-center gap-3 cursor-pointer hover-bg-light">
+                <input class="form-check-input mt-0 fs-5" type="radio" name="question_{{ q.id }}" value="A" required>
+                <span><strong>A.</strong> {{ q.option_a }}</span>
+              </label>
+
+              <!-- Option B -->
+              <label class="p-3 rounded border bg-light d-flex align-items-center gap-3 cursor-pointer hover-bg-light">
+                <input class="form-check-input mt-0 fs-5" type="radio" name="question_{{ q.id }}" value="B">
+                <span><strong>B.</strong> {{ q.option_b }}</span>
+              </label>
+
+              <!-- Option C -->
+              <label class="p-3 rounded border bg-light d-flex align-items-center gap-3 cursor-pointer hover-bg-light">
+                <input class="form-check-input mt-0 fs-5" type="radio" name="question_{{ q.id }}" value="C">
+                <span><strong>C.</strong> {{ q.option_c }}</span>
+              </label>
+
+              <!-- Option D -->
+              <label class="p-3 rounded border bg-light d-flex align-items-center gap-3 cursor-pointer hover-bg-light">
+                <input class="form-check-input mt-0 fs-5" type="radio" name="question_{{ q.id }}" value="D">
+                <span><strong>D.</strong> {{ q.option_d }}</span>
+              </label>
+            </div>
+          </div>
+        {% endfor %}
+
+        <div class="saas-card p-4 text-center mb-5">
+          <h5 class="fw-bold mb-2">Ready to finish?</h5>
+          <p class="text-muted small mb-3">Ensure all questions are answered before submitting. Scoring is instantaneous.</p>
+          <button type="submit" class="btn btn-teal btn-lg px-5 shadow">
+            <i class="bi bi-check2-circle me-1"></i> Submit Assessment & See Scorecard
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+
+<script>
+  // Simple timer logic fallback if portal.js duration calculation
+  const mins = {{ assessment.duration_minutes }};
+  const timerEl = document.getElementById("quiz-timer");
+  if (timerEl) {
+    timerEl.setAttribute("data-duration-seconds", mins * 60);
+  }
+</script>
+{% endblock %}

@@ -1,0 +1,205 @@
+﻿{% extends 'base.html' %}
+
+{% block title %}Company & Recruiter Profile | {{ recruiter.company.name|default:"Nest" }}{% endblock %}
+
+{% block content %}
+<div class="dashboard-workspace py-4">
+  <div class="container-fluid px-lg-4 px-xl-5">
+    
+    <!-- Breadcrumb -->
+    <nav aria-label="breadcrumb" class="mb-3">
+      <ol class="breadcrumb small">
+        <li class="breadcrumb-item"><a href="{% url 'core:home' %}" class="text-secondary"><i class="bi bi-house-door me-1"></i>Home</a></li>
+        <li class="breadcrumb-item"><a href="{% url 'accounts:recruiter_dashboard' %}" class="text-secondary">Recruiter Workspace</a></li>
+        <li class="breadcrumb-item active text-dark fw-semibold" aria-current="page">Company & Recruiter Profile</li>
+      </ol>
+    </nav>
+
+    <div class="row g-4">
+      
+      <!-- ====================================================================
+           LEFT COLUMN: RECRUITER SIDEBAR
+           ==================================================================== -->
+      <aside class="col-12 col-md-4 col-lg-3 col-xl-2">
+        {% include 'includes/recruiter_sidebar.html' %}
+      </aside>
+
+      <!-- ====================================================================
+           RIGHT COLUMN: PROFILE FORMS
+           ==================================================================== -->
+      <main class="col-12 col-md-8 col-lg-9 col-xl-10">
+        
+        <div class="d-flex justify-content-between align-items-center mb-4 flex-wrap gap-2">
+          <div>
+            <h3 class="fw-bold mb-1 text-dark">Organization Profile & Recruiter Settings</h3>
+            <p class="text-secondary small mb-0">Maintain verified corporate information and campus recruiter contact credentials</p>
+          </div>
+          <a href="{% url 'accounts:recruiter_dashboard' %}" class="btn btn-outline-secondary btn-sm">
+            &larr; Back to Dashboard
+          </a>
+        </div>
+
+        <form method="post" novalidate>
+          {% csrf_token %}
+
+          {% if form.non_field_errors %}
+            <div class="alert alert-danger shadow-sm mb-4">
+              {% for err in form.non_field_errors %}
+                <div><i class="bi bi-exclamation-triangle-fill me-1"></i> {{ err }}</div>
+              {% endfor %}
+            </div>
+          {% endif %}
+
+          <!-- Card 1: Corporate & Organization Information -->
+          <div class="saas-card p-4 p-md-5 mb-4 border">
+            <div class="d-flex align-items-center gap-2 mb-4 pb-2 border-bottom">
+              <div class="rounded p-2 text-white d-flex align-items-center justify-content-center" style="background-color: var(--color-teal-accent, #0D9488); width: 40px; height: 40px;">
+                <i class="bi bi-building fs-5"></i>
+              </div>
+              <div>
+                <h5 class="fw-bold mb-0 text-dark">Organization Information</h5>
+                <small class="text-muted">Information visible to candidates and university placement offices</small>
+              </div>
+            </div>
+
+            <div class="row g-3">
+              <div class="col-md-6">
+                <label class="form-label fw-semibold small text-dark">Company / Organization Name <span class="text-danger">*</span></label>
+                {{ form.company_name }}
+                {% if form.company_name.errors %}
+                  <div class="text-danger small mt-1">{{ form.company_name.errors.0 }}</div>
+                {% endif %}
+              </div>
+
+              <div class="col-md-6">
+                <label class="form-label fw-semibold small text-dark">Industry Sector <span class="text-danger">*</span></label>
+                {{ form.company_industry }}
+                {% if form.company_industry.errors %}
+                  <div class="text-danger small mt-1">{{ form.company_industry.errors.0 }}</div>
+                {% endif %}
+              </div>
+
+              <div class="col-md-6">
+                <label class="form-label fw-semibold small text-dark">Headquarters / Office Location <span class="text-danger">*</span></label>
+                {{ form.company_location }}
+                {% if form.company_location.errors %}
+                  <div class="text-danger small mt-1">{{ form.company_location.errors.0 }}</div>
+                {% endif %}
+              </div>
+
+              <div class="col-md-6">
+                <label class="form-label fw-semibold small text-dark">Official Corporate Website</label>
+                {{ form.company_website }}
+                {% if form.company_website.errors %}
+                  <div class="text-danger small mt-1">{{ form.company_website.errors.0 }}</div>
+                {% endif %}
+              </div>
+
+              <div class="col-12">
+                <label class="form-label fw-semibold small text-dark">Company Logo URL</label>
+                {{ form.company_logo_url }}
+                {% if form.company_logo_url.errors %}
+                  <div class="text-danger small mt-1">{{ form.company_logo_url.errors.0 }}</div>
+                {% endif %}
+                <small class="text-muted">Enter a direct HTTPS image URL for your corporate logo.</small>
+              </div>
+
+              <div class="col-12">
+                <label class="form-label fw-semibold small text-dark">About the Organization & Campus Hiring Mission</label>
+                {{ form.company_description }}
+                {% if form.company_description.errors %}
+                  <div class="text-danger small mt-1">{{ form.company_description.errors.0 }}</div>
+                {% endif %}
+              </div>
+            </div>
+          </div>
+
+          <!-- Card 2: Recruiter Official Credentials & Account Settings -->
+          <div class="saas-card p-4 p-md-5 mb-4 border" id="recruiter-contact">
+            <div class="d-flex align-items-center gap-2 mb-4 pb-2 border-bottom">
+              <div class="rounded p-2 text-white d-flex align-items-center justify-content-center" style="background-color: var(--color-primary-navy, #14243A); width: 40px; height: 40px;">
+                <i class="bi bi-person-badge fs-5"></i>
+              </div>
+              <div>
+                <h5 class="fw-bold mb-0 text-dark">Campus Recruiter Profile & Contact</h5>
+                <small class="text-muted">Personal verification credentials and communication details</small>
+              </div>
+            </div>
+
+            <div class="row g-3">
+              <div class="col-md-6">
+                <label class="form-label fw-semibold small text-dark">First Name</label>
+                {{ form.first_name }}
+                {% if form.first_name.errors %}
+                  <div class="text-danger small mt-1">{{ form.first_name.errors.0 }}</div>
+                {% endif %}
+              </div>
+
+              <div class="col-md-6">
+                <label class="form-label fw-semibold small text-dark">Last Name</label>
+                {{ form.last_name }}
+                {% if form.last_name.errors %}
+                  <div class="text-danger small mt-1">{{ form.last_name.errors.0 }}</div>
+                {% endif %}
+              </div>
+
+              <div class="col-md-6">
+                <label class="form-label fw-semibold small text-dark">Designation / Role Title <span class="text-danger">*</span></label>
+                {{ form.designation }}
+                {% if form.designation.errors %}
+                  <div class="text-danger small mt-1">{{ form.designation.errors.0 }}</div>
+                {% endif %}
+              </div>
+
+              <div class="col-md-6">
+                <label class="form-label fw-semibold small text-dark">Department / Division <span class="text-danger">*</span></label>
+                {{ form.department }}
+                {% if form.department.errors %}
+                  <div class="text-danger small mt-1">{{ form.department.errors.0 }}</div>
+                {% endif %}
+              </div>
+
+              <div class="col-md-6">
+                <label class="form-label fw-semibold small text-dark">Official Corporate Email</label>
+                {{ form.official_email }}
+                {% if form.official_email.errors %}
+                  <div class="text-danger small mt-1">{{ form.official_email.errors.0 }}</div>
+                {% endif %}
+              </div>
+
+              <div class="col-md-6">
+                <label class="form-label fw-semibold small text-dark">Official Phone Number</label>
+                {{ form.phone }}
+                {% if form.phone.errors %}
+                  <div class="text-danger small mt-1">{{ form.phone.errors.0 }}</div>
+                {% endif %}
+              </div>
+
+              <div class="col-12">
+                <label class="form-label fw-semibold small text-dark">LinkedIn Profile URL</label>
+                {{ form.linkedin_url }}
+                {% if form.linkedin_url.errors %}
+                  <div class="text-danger small mt-1">{{ form.linkedin_url.errors.0 }}</div>
+                {% endif %}
+              </div>
+            </div>
+          </div>
+
+          <!-- Bottom Action Controls -->
+          <div class="saas-card p-4 border d-flex justify-content-between align-items-center">
+            <a href="{% url 'accounts:recruiter_dashboard' %}" class="btn btn-outline-secondary">
+              Cancel
+            </a>
+            <button type="submit" class="btn btn-teal px-4">
+              <i class="bi bi-check-circle me-1"></i> Save Company & Recruiter Profile
+            </button>
+          </div>
+
+        </form>
+
+      </main>
+
+    </div>
+  </div>
+</div>
+{% endblock %}

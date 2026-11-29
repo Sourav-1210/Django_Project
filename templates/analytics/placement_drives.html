@@ -1,0 +1,205 @@
+﻿{% extends 'base.html' %}
+
+{% block title %}Placement Drives & Campus Recruitment | {{ institution.name|default:"Nest" }}{% endblock %}
+
+{% block content %}
+<div class="dashboard-workspace py-4">
+  <div class="container-fluid px-lg-4 px-xl-5">
+    
+    <!-- Breadcrumb -->
+    <nav aria-label="breadcrumb" class="mb-3">
+      <ol class="breadcrumb small">
+        <li class="breadcrumb-item"><a href="{% url 'core:home' %}" class="text-secondary"><i class="bi bi-house-door me-1"></i>Home</a></li>
+        <li class="breadcrumb-item"><a href="{% url 'analytics:institution_dashboard' %}" class="text-secondary">Institution Workspace</a></li>
+        <li class="breadcrumb-item active text-dark fw-semibold" aria-current="page">Placement Drives</li>
+      </ol>
+    </nav>
+
+    <div class="row g-4">
+      
+      <!-- ====================================================================
+           LEFT COLUMN: INSTITUTION SIDEBAR
+           ==================================================================== -->
+      <aside class="col-12 col-md-4 col-lg-3 col-xl-2">
+        {% include 'includes/institution_sidebar.html' %}
+      </aside>
+
+      <!-- ====================================================================
+           RIGHT COLUMN: PLACEMENT DRIVES
+           ==================================================================== -->
+      <main class="col-12 col-md-8 col-lg-9 col-xl-10">
+        
+        <div class="d-flex justify-content-between align-items-center mb-4 flex-wrap gap-2">
+          <div>
+            <h3 class="fw-bold mb-1 text-dark">Campus Placement Drives</h3>
+            <p class="text-secondary small mb-0">
+              Active recruitment opportunities, corporate hiring drives, and candidate application flow.
+            </p>
+          </div>
+          <div class="d-flex gap-2">
+            <a href="{% url 'opportunities:opportunity_list' %}" class="btn btn-outline-teal btn-sm">
+              <i class="bi bi-card-checklist me-1"></i> Explore All Opportunities
+            </a>
+          </div>
+        </div>
+
+        <!-- Metric KPI Cards -->
+        <div class="row g-3 mb-4">
+          <div class="col-md-4">
+            <div class="saas-card p-3 border">
+              <div class="d-flex justify-content-between align-items-center">
+                <div>
+                  <span class="text-muted small fw-semibold">Active Campus Drives</span>
+                  <h3 class="fw-bold mb-0 mt-1">{{ campus_engaged_count }}</h3>
+                  <small class="text-secondary">{{ total_drives }} total platform roles</small>
+                </div>
+                <div class="p-2 rounded bg-primary bg-opacity-10 text-primary fs-4">
+                  <i class="bi bi-briefcase"></i>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div class="col-md-4">
+            <div class="saas-card p-3 border">
+              <div class="d-flex justify-content-between align-items-center">
+                <div>
+                  <span class="text-muted small fw-semibold">Campus Applicants</span>
+                  <h3 class="fw-bold mb-0 mt-1 text-primary">{{ total_applications_in_drives }}</h3>
+                  <small class="text-secondary">Submissions by your students</small>
+                </div>
+                <div class="p-2 rounded bg-teal bg-opacity-10 fs-4" style="color: var(--accent-teal, #0D9488); background-color: #ccfbf1;">
+                  <i class="bi bi-file-earmark-person"></i>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div class="col-md-4">
+            <div class="saas-card p-3 border">
+              <div class="d-flex justify-content-between align-items-center">
+                <div>
+                  <span class="text-muted small fw-semibold">Placed Offers Accepted</span>
+                  <h3 class="fw-bold mb-0 mt-1 text-success">{{ total_hires_in_drives }}</h3>
+                  <small class="text-secondary">Final hiring conversions</small>
+                </div>
+                <div class="p-2 rounded bg-success bg-opacity-10 text-success fs-4">
+                  <i class="bi bi-check-circle"></i>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Filter Tabs: Campus Engaged vs All Platform Roles -->
+        <div class="mb-3 d-flex gap-2 flex-wrap">
+          <a href="?status={{ selected_status }}&q={{ search_query }}" class="btn btn-sm {% if not drive_filter %}btn-teal{% else %}btn-outline-secondary{% endif %}">
+            All Postings ({{ total_drives }})
+          </a>
+          <a href="?drive_type=campus&status={{ selected_status }}&q={{ search_query }}" class="btn btn-sm {% if drive_filter == 'campus' %}btn-teal{% else %}btn-outline-secondary{% endif %}">
+            <i class="bi bi-mortarboard-fill me-1"></i> Active Campus Drives ({{ campus_engaged_count }})
+          </a>
+          <a href="?drive_type=open&status={{ selected_status }}&q={{ search_query }}" class="btn btn-sm {% if drive_filter == 'open' %}btn-teal{% else %}btn-outline-secondary{% endif %}">
+            Platform Opportunity Pool
+          </a>
+        </div>
+
+        <!-- Drives Table -->
+        <div class="saas-card border overflow-hidden">
+          <div class="p-3 bg-light border-bottom d-flex justify-content-between align-items-center flex-wrap gap-2">
+            <h5 class="fw-bold mb-0 text-dark">Active Campus Hiring Drives</h5>
+            <span class="badge bg-white text-dark border">{{ drives|length }} Active Postings</span>
+          </div>
+
+          <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0">
+              <thead class="table-light small">
+                <tr>
+                  <th style="min-width: 200px;">Employer & Role</th>
+                  <th>Opportunity Type</th>
+                  <th>Location & Remuneration</th>
+                  <th>Deadline</th>
+                  <th>Campus Funnel</th>
+                  <th class="text-end">Actions</th>
+                </tr>
+              </thead>
+              <tbody>
+                {% for item in drives %}
+                  <tr>
+                    <td>
+                      <div class="fw-bold text-dark">{{ item.opportunity.title }}</div>
+                      <div class="small text-muted">
+                        <i class="bi bi-building me-1"></i>{{ item.opportunity.company.name|default:"Independent Recruiter" }}
+                      </div>
+                      <div class="mt-1">
+                        {% if item.is_campus_engaged %}
+                          <span class="badge bg-teal-subtle text-teal border border-teal-subtle small py-0 px-2" style="background-color: #CCFBF1; color: #0F766E;">
+                            <i class="bi bi-mortarboard-fill me-1"></i> Active Campus Drive
+                          </span>
+                        {% else %}
+                          <span class="badge bg-light text-secondary border small py-0 px-2">
+                            Platform Pool
+                          </span>
+                        {% endif %}
+                      </div>
+                    </td>
+                    <td>
+                      <span class="badge bg-light text-dark border">
+                        {{ item.opportunity.get_opportunity_type_display }}
+                      </span>
+                    </td>
+                    <td>
+                      <div class="small text-dark">{{ item.opportunity.location }}</div>
+                      <div class="small text-muted">{{ item.opportunity.formatted_stipend }}</div>
+                    </td>
+                    <td>
+                      <div class="small fw-semibold text-dark">{{ item.opportunity.deadline|date:"M d, Y" }}</div>
+                      {% if item.opportunity.is_active %}
+                        <span class="badge bg-success-subtle text-success small border border-success-subtle">Open</span>
+                      {% else %}
+                        <span class="badge bg-secondary small">Closed</span>
+                      {% endif %}
+                    </td>
+                    <td>
+                      <div class="d-flex align-items-center gap-2 small">
+                        <span class="badge bg-light text-dark border" title="Applied Students">
+                          <i class="bi bi-person me-1"></i>{{ item.applicants_count }} applied
+                        </span>
+                        <span class="badge bg-info-subtle text-info border border-info-subtle" title="Shortlisted Students">
+                          {{ item.shortlisted_count }} shortlisted
+                        </span>
+                        <span class="badge bg-success-subtle text-success border border-success-subtle" title="Accepted Offers">
+                          {{ item.placed_count }} placed
+                        </span>
+                      </div>
+                    </td>
+                    <td class="text-end">
+                      <div class="btn-group">
+                        {% if is_placement_officer and item.is_campus_engaged %}
+                          <a href="{% url 'analytics:placement_applications' %}?opportunity={{ item.opportunity.id }}" class="btn btn-sm btn-outline-teal" title="View Campus Applications">
+                            <i class="bi bi-people-fill me-1"></i> View Applicants
+                          </a>
+                        {% endif %}
+                        <a href="{% url 'opportunities:opportunity_detail' pk=item.opportunity.id %}" class="btn btn-sm btn-outline-secondary" title="View Opportunity Details">
+                          <i class="bi bi-eye"></i> Details
+                        </a>
+                      </div>
+                    </td>
+                  </tr>
+                {% empty %}
+                  <tr>
+                    <td colspan="6" class="text-center py-5 text-muted">
+                      <i class="bi bi-briefcase fs-1 d-block mb-2 text-secondary"></i>
+                      <div class="fw-semibold">No active placement drives found.</div>
+                      <div class="small">New corporate recruitment opportunities will appear here once published.</div>
+                    </td>
+                  </tr>
+                {% endfor %}
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+      </main>
+    </div>
+  </div>
+</div>
+{% endblock %}

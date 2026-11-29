@@ -1,0 +1,74 @@
+﻿{% extends 'base.html' %}
+
+{% block title %}Post Collaboration Opportunity{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+  <div class="row justify-content-center">
+    <div class="col-lg-9">
+      <div class="saas-card p-4 p-md-5">
+        <h3 class="fw-bold mb-3 border-bottom pb-2">Publish academia–industry (Nest) Collaboration</h3>
+        
+        <form method="post">
+          {% csrf_token %}
+          <div class="row g-3 mb-3">
+            <div class="col-md-8">
+              <label class="form-label fw-semibold">Title *</label>
+              {{ form.title }}
+            </div>
+            <div class="col-md-4">
+              <label class="form-label fw-semibold">Type *</label>
+              {{ form.collaboration_type }}
+            </div>
+          </div>
+
+          <div class="row g-3 mb-3">
+            <div class="col-md-6">
+              <label class="form-label fw-semibold">Target Departments *</label>
+              {{ form.target_departments }}
+            </div>
+            <div class="col-md-3">
+              <label class="form-label fw-semibold">Duration *</label>
+              {{ form.duration }}
+            </div>
+            <div class="col-md-3">
+              <label class="form-label fw-semibold">Deadline *</label>
+              {{ form.deadline }}
+            </div>
+          </div>
+
+          <div class="row g-3 mb-3">
+            <div class="col-md-6">
+              <label class="form-label fw-semibold">Funding / Grant / Honorarium</label>
+              {{ form.funding_or_grant }}
+            </div>
+            <div class="col-md-6">
+              <label class="form-label fw-semibold">Location / Mode</label>
+              {{ form.location }}
+            </div>
+          </div>
+
+          <div class="mb-3">
+            <label class="form-label fw-semibold">Program Description *</label>
+            {{ form.description }}
+          </div>
+
+          <div class="mb-3">
+            <label class="form-label fw-semibold">Expected Research / Educational Outcomes</label>
+            {{ form.expected_outcomes }}
+          </div>
+
+          <div class="mb-4">
+            <label class="form-label fw-semibold">Faculty Eligibility Prerequisites</label>
+            {{ form.eligibility }}
+          </div>
+
+          <button type="submit" class="btn btn-teal btn-lg w-100 shadow">
+            Publish Collaboration Program
+          </button>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

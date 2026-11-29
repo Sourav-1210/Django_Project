@@ -1,0 +1,470 @@
+{% extends 'base.html' %}
+
+{% block title %}Recruiter Workspace | {{ recruiter.company.name|default:"Talent Acquisition" }} | Nest{% endblock %}
+
+{% block content %}
+<div class="dashboard-workspace py-4">
+  <div class="container-fluid px-lg-4 px-xl-5">
+    
+    <!-- Breadcrumb -->
+    <nav aria-label="breadcrumb" class="mb-3">
+      <ol class="breadcrumb small">
+        <li class="breadcrumb-item"><a href="{% url 'core:home' %}" class="text-secondary"><i class="bi bi-house-door me-1"></i>Home</a></li>
+        <li class="breadcrumb-item active text-dark fw-semibold" aria-current="page">Recruiter Workspace</li>
+      </ol>
+    </nav>
+
+    <div class="row g-4">
+      
+      <!-- ====================================================================
+           LEFT COLUMN: RECRUITER SIDEBAR NAVIGATION
+           ==================================================================== -->
+      <aside class="col-12 col-md-4 col-lg-3 col-xl-2">
+        {% include 'includes/recruiter_sidebar.html' %}
+      </aside>
+
+      <!-- ====================================================================
+           RIGHT COLUMN: RECRUITER MAIN WORKSPACE
+           ==================================================================== -->
+      <main class="col-12 col-md-8 col-lg-9 col-xl-10">
+        
+        <!-- Workspace Header (Clean Fintech) -->
+        <div class="card border mb-3" style="background-color: #FFFFFF; border-radius: 8px;">
+          <div class="card-body p-3.5">
+            <div class="row align-items-center g-3">
+              <div class="col-lg-8">
+                <div class="d-flex align-items-center gap-2.5">
+                  <span class="d-inline-flex align-items-center justify-content-center text-primary rounded" style="width: 36px; height: 36px; background-color: var(--aic-blue-50); font-size: 1.1rem;">
+                    <i class="bi bi-building"></i>
+                  </span>
+                  <div>
+                    <div class="d-flex align-items-center gap-2 mb-0.5">
+                      <h2 class="h6 fw-semibold text-dark mb-0" style="font-size: 1.0625rem;">{{ recruiter.company.name|default:"Recruiter Workspace" }}</h2>
+                      <span class="badge bg-light text-secondary border small">Corporate Partner</span>
+                    </div>
+                    <p class="mb-0 text-secondary small" style="font-size: 0.8125rem;">
+                      {{ recruiter.designation }} &bull; {{ recruiter.department }} &bull; {{ recruiter.company.location|default:"Pan-India" }}
+                    </p>
+                  </div>
+                </div>
+              </div>
+              <div class="col-lg-4 text-lg-end d-flex flex-wrap gap-2 justify-content-lg-end">
+                <a href="{% url 'accounts:candidate_discovery' %}" class="btn btn-sm btn-secondary">
+                  <i class="bi bi-search me-1"></i> Discover Talent
+                </a>
+                <a href="{% url 'opportunities:post_opportunity' %}" class="btn btn-sm btn-primary">
+                  <i class="bi bi-plus me-1"></i> Post Opportunity
+                </a>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- ====================================================================
+             TOP KPI METRICS STRIP (Stripe Billing Style Image 2)
+             ==================================================================== -->
+        <div class="row g-3 mb-4">
+          <!-- KPI 1: Active Openings -->
+          <div class="col-6 col-lg-3">
+            <div class="aic-kpi-card">
+              <div>
+                <div class="aic-kpi-header">
+                  <span class="aic-kpi-title">
+                    Active Openings <i class="bi bi-info-circle text-muted" title="Live postings accepting candidate applications"></i>
+                  </span>
+                  <span class="text-secondary small" style="font-size: 0.72rem;">{{ total_postings }} Total</span>
+                </div>
+                <div class="d-flex align-items-baseline gap-2">
+                  <div class="aic-kpi-value text-dark">{{ active_postings }}</div>
+                  <span class="aic-trend-pill positive">Active</span>
+                </div>
+                <div class="aic-kpi-subtext">{{ closed_postings }} closed &bull; {{ expired_postings }} expired</div>
+                <svg class="aic-kpi-sparkline" viewBox="0 0 100 24" preserveAspectRatio="none">
+                  <path d="M0,18 Q35,8 70,14 T100,8" fill="none" stroke="#2563EB" stroke-width="2"/>
+                  <path d="M0,18 Q35,8 70,14 T100,8 L100,24 L0,24 Z" fill="rgba(37,99,235,0.06)"/>
+                </svg>
+              </div>
+              <a href="#postings-section" class="aic-kpi-link">
+                Manage openings &rsaquo;
+              </a>
+            </div>
+          </div>
+
+          <!-- KPI 2: Total Applicants -->
+          <div class="col-6 col-lg-3">
+            <div class="aic-kpi-card">
+              <div>
+                <div class="aic-kpi-header">
+                  <span class="aic-kpi-title">
+                    Total Candidates <i class="bi bi-info-circle text-muted" title="Candidate applications submitted across all postings"></i>
+                  </span>
+                  <span class="text-secondary small" style="font-size: 0.72rem;">All Roles</span>
+                </div>
+                <div class="d-flex align-items-baseline gap-2">
+                  <div class="aic-kpi-value text-primary">{{ total_applicants }}</div>
+                  {% if total_applicants > 0 %}
+                    <span class="aic-trend-pill positive">+{{ total_applicants }}</span>
+                  {% endif %}
+                </div>
+                <div class="aic-kpi-subtext">Deterministic match rankings</div>
+                <svg class="aic-kpi-sparkline" viewBox="0 0 100 24" preserveAspectRatio="none">
+                  <path d="M0,20 Q25,18 50,10 T100,6" fill="none" stroke="#3B82F6" stroke-width="2"/>
+                  <path d="M0,20 Q25,18 50,10 T100,6 L100,24 L0,24 Z" fill="rgba(59,130,246,0.06)"/>
+                </svg>
+              </div>
+              <a href="{% url 'applications:recruiter_pipeline' %}" class="aic-kpi-link">
+                View pipeline &rsaquo;
+              </a>
+            </div>
+          </div>
+
+          <!-- KPI 3: Pipeline In Progress (Shortlisted & Interviews) -->
+          <div class="col-6 col-lg-3">
+            <div class="aic-kpi-card">
+              <div>
+                <div class="aic-kpi-header">
+                  <span class="aic-kpi-title">
+                    In Review / Shortlisted <i class="bi bi-info-circle text-muted" title="Candidates passing screening or scheduled for interview"></i>
+                  </span>
+                  <span class="text-secondary small" style="font-size: 0.72rem;">Screening</span>
+                </div>
+                <div class="d-flex align-items-baseline gap-2">
+                  <div class="aic-kpi-value" style="color: #4338CA;">{{ shortlisted_count }}</div>
+                  <span class="aic-trend-pill positive">{{ interview_count }} Interviews</span>
+                </div>
+                <div class="aic-kpi-subtext">{{ pending_review }} awaiting initial review</div>
+                <svg class="aic-kpi-sparkline" viewBox="0 0 100 24" preserveAspectRatio="none">
+                  <path d="M0,22 Q30,19 60,12 T100,4" fill="none" stroke="#6366F1" stroke-width="2"/>
+                  <path d="M0,22 Q30,19 60,12 T100,4 L100,24 L0,24 Z" fill="rgba(99,102,241,0.06)"/>
+                </svg>
+              </div>
+              <a href="{% url 'applications:recruiter_pipeline' %}?status=SHORTLISTED" class="aic-kpi-link">
+                View shortlisted &rsaquo;
+              </a>
+            </div>
+          </div>
+
+          <!-- KPI 4: Placed / Hired Candidates -->
+          <div class="col-6 col-lg-3">
+            <div class="aic-kpi-card">
+              <div>
+                <div class="aic-kpi-header">
+                  <span class="aic-kpi-title">
+                    Offers Extended <i class="bi bi-info-circle text-muted" title="Candidates who have been hired or extended an offer"></i>
+                  </span>
+                  <span class="text-secondary small" style="font-size: 0.72rem;">Hired</span>
+                </div>
+                <div class="d-flex align-items-baseline gap-2">
+                  <div class="aic-kpi-value text-success">{{ accepted_count }}</div>
+                  <span class="aic-trend-pill positive">&check; Hired</span>
+                </div>
+                <div class="aic-kpi-subtext">Confirmed placements</div>
+                <svg class="aic-kpi-sparkline" viewBox="0 0 100 24" preserveAspectRatio="none">
+                  <path d="M0,20 Q35,16 65,8 T100,4" fill="none" stroke="#16A34A" stroke-width="2"/>
+                  <path d="M0,20 Q35,16 65,8 T100,4 L100,24 L0,24 Z" fill="rgba(22,163,74,0.06)"/>
+                </svg>
+              </div>
+              <a href="{% url 'applications:recruiter_pipeline' %}?status=ACCEPTED" class="aic-kpi-link">
+                View hired candidates &rsaquo;
+              </a>
+            </div>
+          </div>
+        </div>
+
+        <!-- Postings Status Breakdown Strip -->
+        <div class="saas-card p-3 mb-4 bg-light border d-flex flex-wrap align-items-center justify-content-between gap-3">
+          <div class="d-flex align-items-center gap-3">
+            <span class="small fw-bold text-dark"><i class="bi bi-pie-chart text-teal me-1" style="color: var(--color-teal-accent, #0D9488);"></i> Postings Status Breakdown:</span>
+            <span class="badge bg-success-subtle text-success border border-success-subtle">
+              <i class="bi bi-dot"></i> {{ active_postings }} Active
+            </span>
+            <span class="badge bg-secondary-subtle text-secondary border border-secondary-subtle">
+              <i class="bi bi-dot"></i> {{ closed_postings }} Closed
+            </span>
+            <span class="badge bg-danger-subtle text-danger border border-danger-subtle">
+              <i class="bi bi-dot"></i> {{ expired_postings }} Expired
+            </span>
+          </div>
+          <div class="d-flex align-items-center gap-2">
+            <a href="{% url 'applications:recruiter_pipeline' %}" class="btn btn-outline-teal btn-sm">
+              <i class="bi bi-kanban me-1"></i> Open Candidate Pipeline
+            </a>
+          </div>
+        </div>
+
+        <!-- ====================================================================
+             SECTION: POSTED OPPORTUNITIES MANAGEMENT
+             ==================================================================== -->
+        <div class="saas-card p-4 mb-4 border" id="postings-section">
+          <div class="d-flex flex-wrap justify-content-between align-items-center mb-3 pb-2 border-bottom gap-2">
+            <div>
+              <h5 class="fw-bold mb-1 text-dark">
+                <i class="bi bi-briefcase text-teal me-2" style="color: var(--color-teal-accent, #0D9488);"></i>
+                Job & Internship Postings Management
+              </h5>
+              <div class="text-secondary small">Manage opportunities, track application volume, and rank applicants deterministically</div>
+            </div>
+            <a href="{% url 'opportunities:post_opportunity' %}" class="btn btn-teal btn-sm">
+              <i class="bi bi-plus-lg me-1"></i> New Opening
+            </a>
+          </div>
+
+          <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0">
+              <thead class="table-light small">
+                <tr>
+                  <th scope="col" style="min-width: 220px;">Role & Location</th>
+                  <th scope="col">Type</th>
+                  <th scope="col">Work Mode</th>
+                  <th scope="col">Stipend / CTC</th>
+                  <th scope="col">Status</th>
+                  <th scope="col">Candidates</th>
+                  <th scope="col">Deadline</th>
+                  <th scope="col" class="text-end" style="min-width: 170px;">Actions</th>
+                </tr>
+              </thead>
+              <tbody>
+                {% for opp in opportunities %}
+                  <tr>
+                    <td>
+                      <a href="{% url 'opportunities:opportunity_detail' pk=opp.id %}" class="fw-bold text-dark text-decoration-none">
+                        {{ opp.title }}
+                      </a>
+                      <div class="text-muted small"><i class="bi bi-geo-alt me-1"></i>{{ opp.location }}</div>
+                    </td>
+                    <td>
+                      <span class="badge {{ opp.get_badge_type_class }}">{{ opp.get_opportunity_type_display }}</span>
+                    </td>
+                    <td>
+                      <span class="badge bg-light text-dark border">{{ opp.get_work_mode_display }}</span>
+                    </td>
+                    <td class="fw-semibold text-dark">{{ opp.formatted_stipend }}</td>
+                    <td>
+                      <span class="badge {{ opp.status_badge_class }}">
+                        {{ opp.status_label }}
+                      </span>
+                    </td>
+                    <td>
+                      <a href="{% url 'applications:recruiter_applicants' opportunity_id=opp.id %}" class="badge bg-teal-subtle text-teal border border-teal-subtle text-decoration-none p-2" style="background-color: #CCFBF1; color: #0F766E;">
+                        <i class="bi bi-people-fill me-1"></i> {{ opp.applicant_count }} Ranked
+                      </a>
+                    </td>
+                    <td class="small text-muted">
+                      {{ opp.deadline|date:"d M Y" }}
+                      {% if opp.is_expired %}
+                        <span class="badge bg-danger text-white ms-1" style="font-size: 0.65rem;">Expired</span>
+                      {% endif %}
+                    </td>
+                    <td class="text-end">
+                      <div class="btn-group btn-group-sm" role="group">
+                        <a href="{% url 'applications:recruiter_applicants' opportunity_id=opp.id %}" class="btn btn-outline-teal" title="Rank & Review Applicants">
+                          <i class="bi bi-list-check"></i> Rank
+                        </a>
+                        <a href="{% url 'opportunities:edit_opportunity' pk=opp.id %}" class="btn btn-outline-secondary" title="Edit Posting Details">
+                          <i class="bi bi-pencil"></i>
+                        </a>
+                        
+                        <!-- Toggle Status (Close / Reopen) Form -->
+                        <form method="post" action="{% url 'opportunities:toggle_opportunity_status' pk=opp.id %}" class="d-inline">
+                          {% csrf_token %}
+                          {% if opp.is_active %}
+                            <button type="submit" class="btn btn-outline-warning" title="Close this posting to new applicants" onclick="return confirm('Close this opening to new applicants?');">
+                              <i class="bi bi-pause-circle"></i>
+                            </button>
+                          {% else %}
+                            <button type="submit" class="btn btn-outline-success" title="Reopen this posting" onclick="return confirm('Reopen this opportunity for applications?');">
+                              <i class="bi bi-play-circle"></i>
+                            </button>
+                          {% endif %}
+                        </form>
+
+                        <a href="{% url 'opportunities:delete_opportunity' pk=opp.id %}" class="btn btn-outline-danger" title="Delete Opportunity">
+                          <i class="bi bi-trash"></i>
+                        </a>
+                      </div>
+                    </td>
+                  </tr>
+                {% empty %}
+                  <tr>
+                    <td colspan="8" class="text-center py-5 text-muted">
+                      <i class="bi bi-briefcase fs-2 d-block mb-2 text-secondary opacity-50"></i>
+                      No opportunities published yet.
+                      <div class="mt-2">
+                        <a href="{% url 'opportunities:post_opportunity' %}" class="btn btn-teal btn-sm">
+                          <i class="bi bi-plus-lg me-1"></i> Publish Your First Opening
+                        </a>
+                      </div>
+                    </td>
+                  </tr>
+                {% endfor %}
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- ====================================================================
+             SECTION: RECENT APPLICANTS CANDIDATE PIPELINE SNAPSHOT (SkillSync Style)
+             ==================================================================== -->
+        <div class="card border mb-4" style="background-color: #FFFFFF; border-radius: 12px; overflow: hidden; box-shadow: 0 1px 3px 0 rgba(0,0,0,0.05);">
+          <div class="p-3 border-bottom d-flex justify-content-between align-items-center flex-wrap gap-2" style="background-color: #FFFFFF;">
+            <div>
+              <h5 class="fw-bold mb-0 text-dark" style="font-size: 1.0625rem;">
+                <i class="bi bi-people-fill text-primary me-2"></i> Recent Candidate Applications
+              </h5>
+              <div class="text-secondary small" style="font-size: 0.78125rem;">Live pipeline tracking candidates submitted to your organization</div>
+            </div>
+            <a href="{% url 'applications:recruiter_pipeline' %}" class="btn btn-sm btn-secondary">
+              View Complete Pipeline ({{ total_applicants }}) &rarr;
+            </a>
+          </div>
+
+          <div class="table-responsive">
+            <table class="aic-table align-middle">
+              <thead>
+                <tr>
+                  <th style="min-width: 220px;">Candidate Name <i class="bi bi-chevron-expand ms-1 text-muted"></i></th>
+                  <th>Academic Background</th>
+                  <th>Applied Opening</th>
+                  <th class="text-center">Match Score</th>
+                  <th>Stage <i class="bi bi-chevron-expand ms-1 text-muted"></i></th>
+                  <th>Date</th>
+                  <th class="text-end">Candidate Actions</th>
+                </tr>
+              </thead>
+              <tbody>
+                {% for app in recent_applicants %}
+                  <tr>
+                    <td>
+                      <div class="d-flex align-items-center gap-2.5">
+                        <div class="aic-avatar-circle">
+                          {{ app.student.user.first_name|default:app.student.user.username|slice:":1"|upper }}
+                        </div>
+                        <div>
+                          {% if app.student.is_portfolio_public %}
+                            <a href="{% url 'accounts:public_portfolio' username=app.student.user.username %}" class="fw-semibold text-dark text-decoration-none d-block" target="_blank">
+                              {{ app.student.full_name }} <i class="bi bi-box-arrow-up-right small text-muted" style="font-size: 0.7rem;"></i>
+                            </a>
+                          {% else %}
+                            <span class="fw-semibold text-dark d-block">{{ app.student.full_name }}</span>
+                          {% endif %}
+                          <span class="text-secondary small" style="font-size: 0.75rem;">
+                            {{ app.student.roll_number|default:app.student.degree }}
+                          </span>
+                        </div>
+                      </div>
+                    </td>
+                    <td>
+                      <div class="fw-medium text-dark" style="font-size: 0.8125rem;">{{ app.student.institution.name|default:"Partner College" }}</div>
+                      <div class="text-secondary small" style="font-size: 0.75rem;">{{ app.student.degree }} ({{ app.student.branch }})</div>
+                    </td>
+                    <td>
+                      <a href="{% url 'opportunities:opportunity_detail' pk=app.opportunity.id %}" class="fw-medium text-dark text-decoration-none hover-teal" style="font-size: 0.8125rem;">
+                        {{ app.opportunity.title }}
+                      </a>
+                    </td>
+                    <td class="text-center">
+                      {% if app.compatibility_score is not None %}
+                        <div class="aic-score-ring {% if app.compatibility_score >= 75 %}score-high{% elif app.compatibility_score >= 50 %}score-fair{% else %}score-low{% endif %}" style="--score-val: {{ app.compatibility_score }};" title="Score: {{ app.compatibility_score }}%">
+                          <span>{{ app.compatibility_score }}</span>
+                        </div>
+                      {% else %}
+                        <span class="badge bg-light text-secondary border small">N/A</span>
+                      {% endif %}
+                    </td>
+                    <td>
+                      <span class="aic-status-pill {% if app.status == 'ACCEPTED' %}status-hired{% elif app.status == 'INTERVIEW' or app.status == 'SHORTLISTED' %}status-interviewing{% elif app.status == 'REJECTED' %}status-danger{% else %}status-warning{% endif %}">
+                        <span class="aic-status-dot"></span>
+                        {{ app.get_status_display }}
+                      </span>
+                    </td>
+                    <td class="text-secondary small">{{ app.applied_at|date:"M d, Y" }}</td>
+                    <td class="text-end">
+                      <div class="d-inline-flex gap-1">
+                        {% if app.student.has_resume %}
+                          <a href="{% url 'accounts:serve_student_resume' username=app.student.user.username %}" class="btn btn-sm btn-icon text-secondary hover-primary" title="Download Resume">
+                            <i class="bi bi-file-earmark-pdf"></i>
+                          </a>
+                        {% endif %}
+                        <button type="button" class="btn btn-sm btn-secondary rounded-pill px-2.5" style="font-size: 0.75rem;" data-bs-toggle="modal" data-bs-target="#quickStatusModal_{{ app.id }}" title="Update Stage">
+                          <i class="bi bi-sliders me-1"></i> Stage
+                        </button>
+                      </div>
+
+                      <!-- Quick Stage Update Modal -->
+                      <div class="modal fade text-start" id="quickStatusModal_{{ app.id }}" tabindex="-1">
+                        <div class="modal-dialog">
+                          <div class="modal-content">
+                            <form method="post" action="{% url 'applications:update_application_status' application_id=app.id %}">
+                              {% csrf_token %}
+                              <div class="modal-header">
+                                <h5 class="modal-title fw-bold">Update Status: {{ app.student.full_name }}</h5>
+                                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                              </div>
+                              <div class="modal-body">
+                                <div class="mb-3">
+                                  <label class="form-label fw-semibold">Application Stage</label>
+                                  {% if app.status == 'ACCEPTED' %}
+                                    <div class="alert alert-success py-2 small mb-2">
+                                      <i class="bi bi-check-circle-fill me-1"></i> Candidate has accepted offer / placed. Cannot be reverted backwards.
+                                    </div>
+                                    <select class="form-select" disabled>
+                                      <option selected>Offer Extended / Placed</option>
+                                    </select>
+                                    <input type="hidden" name="status" value="ACCEPTED">
+                                  {% elif app.status == 'REJECTED' %}
+                                    <div class="alert alert-secondary py-2 small mb-2">
+                                      <i class="bi bi-archive-fill me-1"></i> Application is closed / not selected. Cannot be arbitrarily reopened.
+                                    </div>
+                                    <select class="form-select" disabled>
+                                      <option selected>Application Not Selected</option>
+                                    </select>
+                                    <input type="hidden" name="status" value="REJECTED">
+                                  {% else %}
+                                    <select name="status" class="form-select" required>
+                                      <option value="APPLIED" {% if app.status == 'APPLIED' %}selected{% endif %}>Applied / Under Initial Screening</option>
+                                      <option value="UNDER_REVIEW" {% if app.status == 'UNDER_REVIEW' %}selected{% endif %}>Under Review</option>
+                                      <option value="SHORTLISTED" {% if app.status == 'SHORTLISTED' %}selected{% endif %}>Shortlisted for Further Rounds</option>
+                                      <option value="INTERVIEW" {% if app.status == 'INTERVIEW' %}selected{% endif %}>Interview Scheduled</option>
+                                      <option value="ACCEPTED" {% if app.status == 'ACCEPTED' %}selected{% endif %}>Offer Extended / Placed</option>
+                                      <option value="REJECTED" {% if app.status == 'REJECTED' %}selected{% endif %}>Application Not Selected</option>
+                                    </select>
+                                  {% endif %}
+                                </div>
+                                <div class="mb-3">
+                                  <label class="form-label fw-semibold">Interview Schedule / Venue / Meeting Link</label>
+                                  <textarea name="interview_details" class="form-control" rows="2" placeholder="e.g. Technical Round 1 on 28th Nov, 10:30 AM via Google Meet...">{{ app.interview_details }}</textarea>
+                                </div>
+                                <div class="mb-3">
+                                  <label class="form-label fw-semibold">Internal Recruiter Notes</label>
+                                  <textarea name="recruiter_notes" class="form-control" rows="2" placeholder="Private internal screening feedback...">{{ app.recruiter_notes }}</textarea>
+                                </div>
+                              </div>
+                              <div class="modal-footer">
+                                <button type="button" class="btn btn-outline-secondary btn-sm" data-bs-dismiss="modal">Cancel</button>
+                                <button type="submit" class="btn btn-teal btn-sm">Save Status</button>
+                              </div>
+                            </form>
+                          </div>
+                        </div>
+                      </div>
+
+                    </td>
+                  </tr>
+                {% empty %}
+                  <tr>
+                    <td colspan="7" class="text-center py-4 text-muted">
+                      No candidate applications received yet.
+                    </td>
+                  </tr>
+                {% endfor %}
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+      </main>
+
+    </div>
+  </div>
+</div>
+{% endblock %}
